@@ -1,9 +1,9 @@
 #' curveRpatterns: fit-pattern findings for immunoassay calibration curves
 #'
-#' The package is built in steps (see `NEWS.md`). Version 0.0.0.9000 is the
-#' skeleton: the repository, the licence, the contribution rules and the
-#' checks. The findings engine, the pattern cards and the fetch layer are
-#' added in the next steps.
+#' Version 0.0.0.9000 is a pre-release. It holds the findings engine and the
+#' pattern detectors, the pattern cards and their generated topics, and the layer
+#' that reads one experiment from the database (see `NEWS.md`). The interface may
+#' change before the first release.
 #'
 #' @keywords internal
 "_PACKAGE"

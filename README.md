@@ -9,10 +9,22 @@ the lower end), each with an evidence card. It holds the rules, the thresholds
 and the versions, so that the compute worker and the I-SPI application use the
 same ones.
 
-**Status: skeleton (version 0.0.0.9000).** The repository, the licence, the
-contribution rules and the checks are in place. The engine, the cards and the
-fetch layer are added in the following steps; the first release is 0.1.0.
-The repository is private until its content has been reviewed.
+**Status: pre-release (version 0.0.0.9000).** The package contains:
+
+* the findings engine and the 19 pattern detectors (`R/engine.R`,
+  `R/report.R`, `R/thresholds.R`) and the input fingerprint;
+* the pattern cards (`inst/cards/`) with the generated pattern topics and the
+  literature notes they cite (`inst/topics/`), built by `cards_docs_build()`;
+* the fetch layer: `fit_diag_fetch()` reads one experiment from the database,
+  and `schema_uses()` declares the tables and columns it reads, so that
+  `check_fetch_schema()` can compare them with the `curveRcore` schema;
+* tests, and continuous integration that runs the package check against
+  PostgreSQL on two versions of `curveRcore` and checks the declared schema
+  uses.
+
+Writing the findings back to the database and the first release (0.1.0) are
+still to come, and the interface may change until then. `NEWS.md` lists what
+changed.
 
 ## Where it fits
 
