@@ -1,16 +1,18 @@
 # The pkgdown site: its configuration is checked (the reference index must list every exported
-# function) and the site is built. It is NOT published in v0.1.0: the published site and the
-# Quarto book come with v0.2.0 (design decision 56), so there is no deploy step.
+# function) and the site is built. A push to main, a published release or a manual run also
+# deploys the site to the gh-pages branch (GitHub Pages serves it); a pull request only builds it.
 name: pkgdown
 
 on:
   push:
     branches: [main]
   pull_request:
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   pkgdown:
@@ -38,3 +40,11 @@ jobs:
       - name: Build the site
         run: pkgdown::build_site(new_process = FALSE, install = FALSE)
         shell: Rscript {0}
+
+      - name: Deploy to GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: JamesIves/github-pages-deploy-action@v4.7.3
+        with:
+          clean: false
+          branch: gh-pages
+          folder: docs
