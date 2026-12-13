@@ -68,5 +68,8 @@ jobs:
         with:
           upload-snapshots: true
 
+      - name: Install the package under test
+        run: R CMD INSTALL .
+
       - name: Schema check (the declared uses against the snapshot, and the check's own negative test)
         run: Rscript .github/scripts/schema_check.R
