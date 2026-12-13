@@ -1,5 +1,7 @@
 # curveRpatterns 0.0.0.9000
 
+* `README.md` and the package help page describe the current contents (engine, cards, fetch layer, CI) instead of the skeleton.
+
 * One comment in `R/engine.R` reworded (comment only; no code change).
 
 * Step 5 (CI): `check.yaml` runs `R CMD check` and the tests against a PostgreSQL 16 service, on curveRcore `v0.15.2` and on its `main`. After the check, `.github/scripts/schema_check.R` builds the curveRcore schema in a scratch database and requires `check_schema(con, schema_uses())` to report nothing; it also drops a column and a table to prove the check does report them. `pkgdown.yaml` checks the site configuration and builds it without deploying. `URL` in `DESCRIPTION` now lists the site address.
