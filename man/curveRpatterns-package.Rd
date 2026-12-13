@@ -6,10 +6,9 @@
 \alias{curveRpatterns-package}
 \title{curveRpatterns: fit-pattern findings for immunoassay calibration curves}
 \description{
-Version 0.0.0.9000 is a pre-release. It holds the findings engine and the
-pattern detectors, the pattern cards and their generated topics, and the layer
-that reads one experiment from the database (see \code{NEWS.md}). The interface may
-change before the first release.
+The package holds the findings engine and the pattern detectors, the pattern cards and
+their generated topics, and the layer that reads one experiment from the
+database (see \code{NEWS.md}). The interface may change between 0.x versions.
 }
 \seealso{
 Useful links:

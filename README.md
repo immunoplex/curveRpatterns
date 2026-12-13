@@ -9,7 +9,7 @@ the lower end), each with an evidence card. It holds the rules, the thresholds
 and the versions, so that the compute worker and the I-SPI application use the
 same ones.
 
-**Status: pre-release (version 0.0.0.9000).** The package contains:
+**Status: version 0.1.0, the first release.** The package contains:
 
 * the findings engine and the 19 pattern detectors (`R/engine.R`,
   `R/report.R`, `R/thresholds.R`) and the input fingerprint;
@@ -22,9 +22,9 @@ same ones.
   PostgreSQL on two versions of `curveRcore` and checks the declared schema
   uses.
 
-Writing the findings back to the database and the first release (0.1.0) are
-still to come, and the interface may change until then. `NEWS.md` lists what
-changed.
+Writing the findings back to the database is not part of this release. The
+package is at version 0.x, so the interface may still change between minor
+versions. `NEWS.md` lists what changed.
 
 ## Where it fits
 
