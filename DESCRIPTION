@@ -1,0 +1,31 @@
+Package: curveRpatterns
+Title: Fit-Pattern Findings for Immunoassay Calibration Curves
+Version: 0.0.0.9000
+Authors@R: person("Michael Scot", "Zens", email = "michael.s.zens@dartmouth.edu", role = c("aut", "cre"))
+Description: Reads the stored fits of an immunoassay experiment from the
+    curveRcore calibration tables, works out the findings of each fit unit
+    (the strategy, the settings, the standards, the per-plate gates and the
+    sampler figures), and recognises the 19 documented fit-failure patterns
+    with their evidence cards. It is the part of the I-SPI fit diagnostics
+    that does not depend on the application, so that the compute worker and
+    the application use the same rules, thresholds and versions.
+URL: https://immunoplex.github.io/curveRpatterns/, https://github.com/immunoplex/curveRpatterns
+BugReports: https://github.com/immunoplex/curveRpatterns/issues
+Depends: R (>= 4.1.0)
+Imports: curveRcore (>= 0.15.2), DBI, digest, jsonlite, yaml
+Suggests: bit64, knitr, RPostgres, testthat (>= 3.0.0), withr
+Remotes: immunoplex/curveRcore
+License: AGPL (>= 3)
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+Config/testthat/edition: 3
+Collate:
+    'curveRpatterns-package.R'
+    'thresholds.R'
+    'report.R'
+    'engine.R'
+    'fetch.R'
+    'schema_uses.R'
+    'cards_docs.R'
+    'fingerprint.R'

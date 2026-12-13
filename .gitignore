@@ -1,0 +1,22 @@
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+*.Rproj
+/Meta/
+/doc/
+inst/doc
+# the maintainer's release scripts live in the checkout, not in the repository
+release*.sh
+tag_*.sh
+# the private list of names for the masking test (never committed)
+tests/testthat/private_terms.txt
+
+# credentials and local environment files: never commit
+.Renviron
+.env
+.env.*
+*.Renviron
+.Rprofile
+*.pem
+*.key

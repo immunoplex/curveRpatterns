@@ -1,0 +1,25 @@
+url: https://immunoplex.github.io/curveRpatterns/
+
+template:
+  bootstrap: 5
+
+home:
+  title: curveRpatterns
+  description: Fit-pattern findings for immunoassay calibration curves.
+
+reference:
+- title: Read the stored fits
+  desc: >
+    The one function that reads the database, the declaration of the tables and columns it
+    reads, and the check of a database against that declaration.
+  contents:
+  - fit_diag_fetch
+  - schema_uses
+  - check_fetch_schema
+- title: Documentation of the pattern cards
+  desc: Generate the help topics from the 19 pattern cards.
+  contents:
+  - cards_docs_build
+- title: Package
+  contents:
+  - curveRpatterns-package

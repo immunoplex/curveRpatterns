@@ -1,0 +1,56 @@
+name: commit-trailers
+
+# Fails a pull request when a commit names an AI system as author or co-author,
+# or carries a "generated with" line (CONTRIBUTING.md, rule 2).
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  trailers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check commit messages
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "pull_request" ]; then
+            range="$BASE_SHA..$HEAD_SHA"
+          elif [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            range="$AFTER_SHA"
+          else
+            range="$BEFORE_SHA..$AFTER_SHA"
+          fi
+          echo "Checking commits in: $range"
+          bad=0
+          for c in $(git rev-list "$range"); do
+            msg="$(git log -1 --format=%B "$c")"
+            who="$(git log -1 --format='%an <%ae>%n%cn <%ce>' "$c")"
+            if printf '%s\n' "$msg" | grep -i -E '^(co-authored-by|generated-by|assisted-by):.*(claude|anthropic|copilot|openai|chatgpt|gpt|gemini|codex|cursor|llm|\bai\b)' ; then
+              echo "::error::commit $c names an AI system in a trailer line"; bad=1
+            fi
+            if printf '%s\n' "$msg" | grep -i -E '(generated with|created with|written by) .*(claude|anthropic|copilot|chatgpt|gemini|codex|cursor)|🤖' ; then
+              echo "::error::commit $c carries a generated-with line"; bad=1
+            fi
+            if printf '%s\n' "$who" | grep -i -E 'noreply@anthropic\.com|\bclaude\b|copilot' ; then
+              echo "::error::commit $c has an AI system as author or committer"; bad=1
+            fi
+          done
+          if [ "$bad" -ne 0 ]; then
+            echo "See CONTRIBUTING.md, rule 2."; exit 1
+          fi
+          echo "No AI trailer lines found."
