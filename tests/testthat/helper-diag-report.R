@@ -9,7 +9,7 @@ meta_a <- function(...) utils::modifyList(list(project_id = 16L, study_accession
 # two fit units; the curves 1 and 2 are fitted by both methods
 mini_report <- function() {
   unit <- function(name, method, ids, plates)
-    list(unit = name, method = method, group = "G", job_id = "J", n_plates = length(ids), plates = plates,
+    list(unit = name, method = method, group = "00000000-0000-0000-0000-00000000000a", job_id = "J", n_plates = length(ids), plates = plates,
          curve_ids = as.character(ids), fallback_ids = character(), fallback = FALSE,
          tables = list(plate_params = data.frame(plate = plates, a = seq_along(ids) / 10),
                        population = data.frame(term = "mu", estimate = 1)))

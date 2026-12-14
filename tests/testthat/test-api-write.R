@@ -26,6 +26,7 @@ test_that("insert writes the header and the four tables, not current, keyed by c
   r <- q1(con, "SELECT * FROM madi_results.calib_diag_run WHERE run_id = $1", id)
   expect_equal(nrow(r), 1L); expect_false(r$is_current); expect_equal(r$status, "ok"); expect_equal(r$n_curves, 4L)
   expect_equal(n_rows(con, "calib_diag_curve", paste("run_id =", id)), nrow(t$curve))
+  expect_equal(n_rows(con, "calib_diag_group", paste("run_id =", id)), nrow(t$group))          # once per group and method
   expect_equal(n_rows(con, "calib_diag_pattern", paste("run_id =", id)), nrow(t$pattern))
   expect_equal(n_rows(con, "calib_diag_finding", paste("run_id =", id)), nrow(t$finding))
   expect_equal(n_rows(con, "calib_diag_action", paste("run_id =", id)), nrow(t$action))
@@ -73,7 +74,20 @@ test_that("promote clears the earlier current run, and the database refuses two 
   DBI::dbExecute(con, "ROLLBACK TO SAVEPOINT s")
 })
 
-test_that("prune keeps the detail rows of the latest two runs and of the current one", {
+test_that("prune keeps only the current run by default, and removes its group rows too", {
+  db <- wdb("prune1"); con <- pg_con(db)
+  DBI::dbBegin(con)
+  a <- fit_diag_insert_run(con, new_tables()); fit_diag_promote_run(con, a)
+  b <- fit_diag_insert_run(con, new_tables()); fit_diag_promote_run(con, b)
+  expect_equal(fit_diag_prune(con, 16L, "S", "E"), 1L)                      # keep = 1: only the current run keeps its rows
+  for (tb in c("calib_diag_curve", "calib_diag_group", "calib_diag_pattern", "calib_diag_finding"))
+    expect_equal(n_rows(con, tb, paste("run_id =", a)), 0L, info = tb)
+  expect_gt(n_rows(con, "calib_diag_curve", paste("run_id =", b)), 0L); expect_gt(n_rows(con, "calib_diag_group", paste("run_id =", b)), 0L)
+  expect_true(q1(con, "SELECT details_pruned FROM madi_results.calib_diag_run WHERE run_id = $1", a)$details_pruned)
+  expect_equal(fit_diag_current_run(con, 16L, "S", "E")$run_id, b)
+})
+
+test_that("prune with keep = 2 keeps the detail rows of the latest two runs and of the current one", {
   db <- wdb("prune"); con <- pg_con(db)
   DBI::dbBegin(con)
   ids <- vapply(1:4, function(i) fit_diag_insert_run(con, new_tables()), 1)
