@@ -1,0 +1,77 @@
+# curveRpatterns
+
+Fit-pattern findings for immunoassay calibration curves.
+
+`curveRpatterns` reads the stored fits of one experiment from the
+`curveRcore` calibration tables, works out the findings of each fit
+unit, and recognises the 19 documented fit-failure patterns (P1 to P9
+for the upper end, L1 to L10 for the lower end), each with an evidence
+card. It holds the rules, the thresholds and the versions, so that the
+compute worker and the I-SPI application use the same ones.
+
+**Status: version 0.1.0, the first release.** The package contains:
+
+- the findings engine and the 19 pattern detectors (`R/engine.R`,
+  `R/report.R`, `R/thresholds.R`) and the input fingerprint;
+- the pattern cards (`inst/cards/`) with the generated pattern topics
+  and the literature notes they cite (`inst/topics/`), built by
+  [`cards_docs_build()`](https://immunoplex.github.io/curveRpatterns/reference/cards_docs_build.md);
+- the fetch layer:
+  [`fit_diag_fetch()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_fetch.md)
+  reads one experiment from the database, and
+  [`schema_uses()`](https://immunoplex.github.io/curveRpatterns/reference/schema_uses.md)
+  declares the tables and columns it reads, so that
+  [`check_fetch_schema()`](https://immunoplex.github.io/curveRpatterns/reference/check_fetch_schema.md)
+  can compare them with the `curveRcore` schema;
+- tests, and continuous integration that runs the package check against
+  PostgreSQL on two versions of `curveRcore` and checks the declared
+  schema uses.
+
+Writing the findings back to the database is not part of this release.
+The package is at version 0.x, so the interface may still change between
+minor versions. `NEWS.md` lists what changed.
+
+## Where it fits
+
+| Package | Role |
+|----|----|
+| `curveRcore` | Model mathematics, result classes and the database schema (`calib_*` tables, including the `calib_diag_*` tables this package writes to in a later release) |
+| `curveRpatterns` | The findings engine, the pattern detectors, the cards and the input fingerprint |
+| I-SPI, i-spi-compute | The application and the compute worker that use it |
+
+## Licence and use of AI
+
+AGPL-3.0-or-later (see `LICENSE.md`). The statement on the use of
+generative AI is in `AI_USE.md`. Contribution rules are in
+`CONTRIBUTING.md`.
+
+# Package index
+
+## Read the stored fits
+
+The one function that reads the database, the declaration of the tables
+and columns it reads, and the check of a database against that
+declaration.
+
+- [`fit_diag_fetch()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_fetch.md)
+  : Fetch every frame the fit-diagnostics report and the pattern engine
+  read
+- [`schema_uses()`](https://immunoplex.github.io/curveRpatterns/reference/schema_uses.md)
+  : The tables and columns the fetch queries read
+- [`check_fetch_schema()`](https://immunoplex.github.io/curveRpatterns/reference/check_fetch_schema.md)
+  : Check a database against what the fetch queries read
+
+## Documentation of the pattern cards
+
+Generate the help topics from the 19 pattern cards.
+
+- [`cards_docs_build()`](https://immunoplex.github.io/curveRpatterns/reference/cards_docs_build.md)
+  : Write the pattern help topics from the cards
+
+## Package
+
+- [`curveRpatterns`](https://immunoplex.github.io/curveRpatterns/reference/curveRpatterns-package.md)
+  [`curveRpatterns-package`](https://immunoplex.github.io/curveRpatterns/reference/curveRpatterns-package.md)
+  : curveRpatterns: fit-pattern findings for immunoassay calibration
+  curves
+
