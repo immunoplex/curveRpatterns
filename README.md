@@ -9,7 +9,7 @@ the lower end), each with an evidence card. It holds the rules, the thresholds
 and the versions, so that the compute worker and the I-SPI application use the
 same ones.
 
-**Status: version 0.1.0, the first release.** The package contains:
+**Status: version 0.2.0** (0.1.0 was the first release; 0.2.0 adds the read, table and write functions). The package contains:
 
 * the findings engine and the 19 pattern detectors (`R/engine.R`,
   `R/report.R`, `R/thresholds.R`) and the input fingerprint;
@@ -18,6 +18,9 @@ same ones.
 * the fetch layer: `fit_diag_fetch()` reads one experiment from the database,
   and `schema_uses()` declares the tables and columns it reads, so that
   `check_fetch_schema()` can compare them with the `curveRcore` schema;
+* the API for the worker: read functions (`fit_diag_stamps()`, `fit_diag_input_hash()`, `fit_diag_report()`),
+  `fit_diag_tables()` (the rows, one per curve and method) and the writers (`fit_diag_insert_run()`,
+  `fit_diag_promote_run()` and others), none of which begins a transaction;
 * tests, and continuous integration that runs the package check against
   PostgreSQL on two versions of `curveRcore` and checks the declared schema
   uses.
