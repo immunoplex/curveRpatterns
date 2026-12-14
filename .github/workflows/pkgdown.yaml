@@ -41,6 +41,10 @@ jobs:
         run: pkgdown::build_site(new_process = FALSE, install = FALSE)
         shell: Rscript {0}
 
+      - name: Tell GitHub Pages not to run Jekyll on the site
+        if: github.event_name != 'pull_request'
+        run: touch docs/.nojekyll
+
       - name: Deploy to GitHub Pages
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4.7.3
