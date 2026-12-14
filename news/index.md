@@ -34,6 +34,29 @@ adds the functions that **read** what an evaluation needs.
   [`schema_uses()`](https://immunoplex.github.io/curveRpatterns/reference/schema_uses.md)
   now declares `job_id` and `created_at` of the fit, standards and
   samples tables, which the stamps read.
+- **[`fit_diag_tables()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_tables.md)
+  (part 2).** Expands a report onto curves and methods, the grain of the
+  stored results under the basis rule of `curveRcore` 0.16.0: the run
+  header row and the rows of the curve, pattern, finding and action
+  tables, every one keyed by `curve_id` and `method`. A result computed
+  for a curve is stored with `basis = "curve"`; a result computed for
+  the fit unit (the curves of one method, multiplate group and fit job
+  fitted together) is copied onto each member curve with
+  `basis = "fit group"`; a result about the whole experiment is copied
+  onto every curve with `basis = "experiment"`, except a finding that
+  names its curves (a Bayesian fit that fails where the frequentist fit
+  of the same curve is fine), which goes only to them. Every evaluated
+  curve has a row and every pattern a row for it, with the card’s
+  evidence labels. No column of `curve_lookup` is copied. The rows are
+  checked with
+  [`curveRcore::validate_diag_table()`](https://immunoplex.github.io/curveRcore/reference/validate_diag_table.html)
+  before they are returned. A report with no fit units is refused (no
+  fits is a failed evaluation, not “no findings”). Pure R; no detector,
+  threshold or card changes.
+- The report gains two fields the expansion needs: `fallback_ids` on
+  each unit (which curves were fitted by a fallback model) and
+  `experiment_curves` (the curves an experiment-level finding names; the
+  finding text lists at most ten).
 
 ## curveRpatterns 0.1.0
 

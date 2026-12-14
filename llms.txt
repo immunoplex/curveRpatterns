@@ -79,13 +79,16 @@ these writes to the database.
 
 ## The report
 
-Run the findings and the pattern engine on the fetched frames; pure
-computation.
+Run the findings and the pattern engine on the fetched frames, and
+expand the report onto curves and methods (the rows that are stored);
+pure computation.
 
 - [`fit_diag_report()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_report.md)
   : Build the fit diagnostics report from the fetched frames
 - [`fit_diag_severity()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_severity.md)
   : The overall severity of a report
+- [`fit_diag_tables()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_tables.md)
+  : The rows of one evaluation, per curve and method
 
 ## Documentation of the pattern cards
 
