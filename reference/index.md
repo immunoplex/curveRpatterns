@@ -43,6 +43,26 @@ pure computation.
 - [`fit_diag_tables()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_tables.md)
   : The rows of one evaluation, per curve and method
 
+## Writing the stored results
+
+The parts the worker calls inside its own transaction; none of them
+begins or ends one.
+
+- [`fit_diag_lock()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_lock.md)
+  : Take the lock of an experiment's evaluation
+- [`fit_diag_current_run()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_current_run.md)
+  : The current evaluation of an experiment
+- [`fit_diag_publish_rules()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_publish_rules.md)
+  : Publish the card library of this installation
+- [`fit_diag_insert_run()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_insert_run.md)
+  : Write the rows of one evaluation
+- [`fit_diag_promote_run()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_promote_run.md)
+  : Make an evaluation the current one
+- [`fit_diag_prune()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_prune.md)
+  : Remove the detail rows of older evaluations
+- [`fit_diag_record_failure()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_record_failure.md)
+  : Record a failed evaluation
+
 ## Documentation of the pattern cards
 
 Generate the help topics from the 19 pattern cards.

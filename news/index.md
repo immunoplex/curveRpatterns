@@ -57,6 +57,27 @@ adds the functions that **read** what an evaluation needs.
   each unit (which curves were fitted by a fallback model) and
   `experiment_curves` (the curves an experiment-level finding names; the
   finding text lists at most ten).
+- **The writers (part 3).**
+  [`fit_diag_lock()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_lock.md)
+  (a transaction-level advisory lock per experiment),
+  [`fit_diag_current_run()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_current_run.md),
+  [`fit_diag_publish_rules()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_publish_rules.md)
+  (the card library under its rule version: idempotent, and a different
+  content under the same version is an error),
+  [`fit_diag_insert_run()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_insert_run.md)
+  (the run header and the curve, pattern, finding and action rows,
+  written not current),
+  [`fit_diag_promote_run()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_promote_run.md)
+  (clears the earlier current run, then sets this one; a failed run
+  cannot be promoted),
+  [`fit_diag_prune()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_prune.md)
+  (keeps the detail rows of the latest runs and of the current one) and
+  [`fit_diag_record_failure()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_record_failure.md)
+  (a failed run row; the previous current run stays). All statements are
+  parameterised and run on the connection given. **None begins, commits
+  or rolls back a transaction**: the worker owns the transaction. Every
+  row is keyed by `curve_id` and `method`; the database refuses a
+  `curve_id` that is not in `curve_lookup`.
 
 ## curveRpatterns 0.1.0
 
