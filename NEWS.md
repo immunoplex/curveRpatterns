@@ -1,4 +1,4 @@
-# curveRpatterns 0.2.0.9000 (development; becomes 0.3.0)
+# curveRpatterns 0.3.0
 
 **The shared part of a fit group is stored once** (curveRcore 0.17.1, schema 0.11.1; a reviewed exception to the per-curve key, see its NEWS). Measured on six experiments of two production projects, copying the group part onto every member curve made one run about 340 MB; stored once it is about 55 MB.
 

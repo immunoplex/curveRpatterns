@@ -9,7 +9,7 @@ the lower end), each with an evidence card. It holds the rules, the thresholds
 and the versions, so that the compute worker and the I-SPI application use the
 same ones.
 
-**Status: version 0.2.0** (0.1.0 was the first release; 0.2.0 adds the read, table and write functions). The package contains:
+**Status: version 0.3.0** (0.1.0 was the first release; 0.2.0 added the read, table and write functions; 0.3.0 stores the shared group part of a fit once). The package contains:
 
 * the findings engine and the 19 pattern detectors (`R/engine.R`,
   `R/report.R`, `R/thresholds.R`) and the input fingerprint;
@@ -19,21 +19,20 @@ same ones.
   and `schema_uses()` declares the tables and columns it reads, so that
   `check_fetch_schema()` can compare them with the `curveRcore` schema;
 * the API for the worker: read functions (`fit_diag_stamps()`, `fit_diag_input_hash()`, `fit_diag_report()`),
-  `fit_diag_tables()` (the rows, one per curve and method) and the writers (`fit_diag_insert_run()`,
+  `fit_diag_tables()` (the rows, one per curve and method, and one per fit unit for the shared group part) and the writers (`fit_diag_insert_run()`,
   `fit_diag_promote_run()` and others), none of which begins a transaction;
 * tests, and continuous integration that runs the package check against
-  PostgreSQL on two versions of `curveRcore` and checks the declared schema
+  PostgreSQL on two versions of `curveRcore` (0.17.1 and `main`) and checks the declared schema
   uses.
 
-Writing the findings back to the database is not part of this release. The
-package is at version 0.x, so the interface may still change between minor
+The package is at version 0.x, so the interface may still change between minor
 versions. `NEWS.md` lists what changed.
 
 ## Where it fits
 
 | Package | Role |
 |---|---|
-| `curveRcore` | Model mathematics, result classes and the database schema (`calib_*` tables, including the `calib_diag_*` tables this package writes to in a later release) |
+| `curveRcore` | Model mathematics, result classes and the database schema (`calib_*` tables, including the `calib_diag_*` tables this package writes to) |
 | `curveRpatterns` | The findings engine, the pattern detectors, the cards and the input fingerprint |
 | I-SPI, i-spi-compute | The application and the compute worker that use it |
 
