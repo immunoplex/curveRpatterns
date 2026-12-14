@@ -31,3 +31,4 @@ Collate:
     'fingerprint.R'
     'api_read.R'
     'api_tables.R'
+    'api_write.R'
