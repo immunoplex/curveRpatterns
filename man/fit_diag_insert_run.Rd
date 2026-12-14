@@ -15,12 +15,13 @@ fit_diag_insert_run(con, tables)
 The new \code{run_id}.
 }
 \description{
-Writes the run header and the curve, pattern, finding and action rows from
+Writes the run header and the curve, group, pattern, finding and action rows from
 \code{\link[=fit_diag_tables]{fit_diag_tables()}}, under a new \code{run_id} given by the database. The run is written \strong{not
 current} (\code{is_current = false}); \code{\link[=fit_diag_promote_run]{fit_diag_promote_run()}} makes it current. The rows are
-checked again with \code{curveRcore::validate_diag_table()}. Every row is keyed by \code{run_id},
-\code{curve_id} and \code{method} and is refused by the database if its \code{curve_id} is not in
-\code{curve_lookup}.
+checked again with \code{curveRcore::validate_diag_table()}. Every row but the group rows is keyed by
+\code{run_id}, \code{curve_id} and \code{method} and is refused by the database if its \code{curve_id} is not in
+\code{curve_lookup}; a group row (the part shared by the curves fitted together, stored once) is keyed by
+\code{run_id}, \code{multiplate_group_id}, \code{method} and \code{fit_job_id}.
 }
 \details{
 This function begins no transaction; call it inside the worker's transaction, so that a

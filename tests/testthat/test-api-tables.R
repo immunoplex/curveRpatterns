@@ -7,7 +7,7 @@
 
 test_that("every curve and method has a row, and nothing is keyed by fit unit", {
   t <- fit_diag_tables(mini_report(), meta_a())
-  expect_named(t, c("run", "curve", "pattern", "finding", "action"))
+  expect_named(t, c("run", "curve", "group", "pattern", "finding", "action"))
   expect_equal(nrow(t$curve), 4L)                                         # 2 curves x 2 methods
   expect_setequal(paste(t$curve$curve_id, t$curve$method), c("1 bayesian", "2 bayesian", "1 frequentist", "2 frequentist"))
   expect_false(any(c("unit", "plate", "antigen", "feature", "source") %in% unlist(lapply(t, names))))
@@ -20,6 +20,7 @@ test_that("the frames have the columns of the tables of curveRcore, without run_
   ct <- curveRcore::calib_contract()
   cols <- function(tb) ct$column[ct$table == tb]
   expect_setequal(names(t$curve), setdiff(cols("calib_diag_curve"), "run_id"))
+  expect_setequal(names(t$group), setdiff(cols("calib_diag_group"), "run_id"))
   expect_setequal(names(t$pattern), setdiff(cols("calib_diag_pattern"), "run_id"))
   expect_setequal(names(t$finding), setdiff(cols("calib_diag_finding"), "run_id"))
   expect_setequal(names(t$action), setdiff(cols("calib_diag_action"), "run_id"))
@@ -110,19 +111,56 @@ test_that("when the pattern engine failed, there are no pattern rows and the run
   expect_false(av$patterns_ok); expect_equal(av$patterns_error, "the engine failed")
 })
 
-test_that("the detail of a curve is its own slice and a copy of the group part", {
+test_that("the shared part is one group row per multiplate group and method, not copied onto the curves", {
+  t <- fit_diag_tables(mini_report(), meta_a())
+  expect_equal(nrow(t$group), 2L)                                          # one group, two methods
+  expect_setequal(t$group$method, c("bayesian", "frequentist"))
+  expect_equal(unique(t$group$multiplate_group_id), "00000000-0000-0000-0000-00000000000a")
+  expect_equal(t$group$n_curves, c(2L, 2L)); expect_equal(t$group$fit_job_id, c("J", "J"))
+  g <- jsonlite::fromJSON(t$group$group_json[1], simplifyVector = FALSE)
+  expect_equal(g$tables$population[[1]]$term, "mu"); expect_false("plate_params" %in% names(g$tables))
+  expect_equal(unlist(g$plates), c("pa", "pb"))
+  # the curve rows carry only the curve's slice
+  d <- jsonlite::fromJSON(t$curve$detail_json[1], simplifyVector = FALSE)
+  expect_named(d, c("plate", "is_fallback", "flags", "tables"), ignore.order = TRUE)
+  expect_false(any(c("group", "plates", "population") %in% names(d)))
+  # nothing of curve_lookup is copied: the curve frame has no group id
+  expect_false("multiplate_group_id" %in% names(t$curve))
+  # the size the design wanted: the group part does not grow with the number of curves
+  big <- mini_report(); n <- 40L
+  for (k in c("b", "f")) { big$units[[k]]$curve_ids <- as.character(seq_len(n)); big$units[[k]]$plates <- paste0("p", seq_len(n))
+    big$units[[k]]$n_plates <- n; big$units[[k]]$tables$plate_params <- data.frame(plate = paste0("p", seq_len(n)), a = seq_len(n) / 100) }
+  big$patterns$eval <- big$patterns$eval[0, ]; big$findings <- big$findings[0, ]; big$strategy <- big$strategy[0, ]; big$experiment_curves <- list()
+  tb <- fit_diag_tables(big, meta_a())
+  expect_equal(nrow(tb$curve), 2L * n); expect_equal(nrow(tb$group), 2L)
+  expect_lt(sum(nchar(tb$curve$detail_json)), 2L * n * 400)                 # a few hundred bytes per curve
+})
+
+test_that("a group fitted in two jobs has one group row per job, and each curve finds its row by its fit_job_id", {
+  rp <- mini_report(); rp$units$b2 <- rp$units$b; rp$units$b2$unit <- "bayes/G/J2"; rp$units$b2$job_id <- "J2"
+  rp$units$b2$curve_ids <- c("5", "6"); rp$units$b2$plates <- c("pe", "pf"); rp$units$b2$tables$plate_params$plate <- c("pe", "pf")
+  rp$patterns$eval <- rp$patterns$eval[0, ]; rp$findings <- rp$findings[0, ]; rp$strategy <- rp$strategy[0, ]; rp$experiment_curves <- list()
+  t <- fit_diag_tables(rp, meta_a())
+  expect_equal(nrow(t$group), 3L)                                           # bayesian x 2 jobs, frequentist x 1
+  gb <- t$group[t$group$method == "bayesian", ]; expect_setequal(gb$fit_job_id, c("J", "J2"))
+  expect_equal(unique(gb$multiplate_group_id), "00000000-0000-0000-0000-00000000000a")
+  cv <- t$curve[t$curve$method == "bayesian", ]
+  expect_true(all(paste(cv$fit_job_id) %in% gb$fit_job_id))                 # every curve's job has its group row
+  expect_equal(cv$fit_job_id[cv$curve_id == 5], "J2")
+  # the same group, method and job twice is refused
+  rp$units$b3 <- rp$units$b2; rp$units$b3$unit <- "bayes/G/J2b"; rp$units$b3$curve_ids <- c("7", "8")
+  expect_error(fit_diag_tables(rp, meta_a()), "same multiplate group, method and fit job")
+})
+
+test_that("the detail of a curve is its own slice and nothing of the group part", {
   cv <- fit_diag_tables(mini_report(), meta_a())$curve
   d <- lapply(cv$detail_json, jsonlite::fromJSON, simplifyVector = FALSE)
   bayes <- cv$method == "bayesian"
   one <- d[[which(bayes & cv$curve_id == 1)]]; two <- d[[which(bayes & cv$curve_id == 2)]]
-  expect_equal(one$curve$plate, "pa"); expect_equal(two$curve$plate, "pb")
-  expect_length(one$curve$tables$plate_params, 1L); expect_equal(one$curve$tables$plate_params[[1]]$plate, "pa")
-  expect_equal(two$curve$tables$plate_params[[1]]$plate, "pb")
-  # the group part is the same copy on each member and has the tables that are not per plate
-  expect_identical(one$group, two$group)
-  expect_equal(one$group$tables$population[[1]]$term, "mu")
-  expect_false("plate_params" %in% names(one$group$tables))
-  expect_equal(unlist(one$group$plates), c("pa", "pb"))
+  expect_equal(one$plate, "pa"); expect_equal(two$plate, "pb")
+  expect_length(one$tables$plate_params, 1L); expect_equal(one$tables$plate_params[[1]]$plate, "pa")
+  expect_equal(two$tables$plate_params[[1]]$plate, "pb")
+  expect_null(one$group)                                                    # the group part is calib_diag_group, once
 })
 
 # ---- Part B: the engine's own report ------------------------------------------------------
@@ -158,11 +196,11 @@ test_that("the detail of the failing plate is on that curve only", {
   cv <- fit_diag_tables(rp, meta_a())$curve
   d7 <- jsonlite::fromJSON(cv$detail_json[cv$curve_id == 7], simplifyVector = FALSE)
   d3 <- jsonlite::fromJSON(cv$detail_json[cv$curve_id == 3], simplifyVector = FALSE)
-  expect_equal(d7$curve$plate, "P7")
-  expect_true("ineligible_plates" %in% unlist(d7$curve$flags) || length(d7$curve$flags) > 0)
-  expect_length(d3$curve$flags, 0L)
-  expect_equal(length(d7$curve$tables$gate_failures), 1L); expect_equal(length(d3$curve$tables$gate_failures), 0L)
-  expect_equal(length(d3$curve$tables$plate_params), 1L)
+  expect_equal(d7$plate, "P7")
+  expect_true("ineligible_plates" %in% unlist(d7$flags) || length(d7$flags) > 0)
+  expect_length(d3$flags, 0L)
+  expect_equal(length(d7$tables$gate_failures), 1L); expect_equal(length(d3$tables$gate_failures), 0L)
+  expect_equal(length(d3$tables$plate_params), 1L)
 })
 
 test_that("the expansion is deterministic", {

@@ -17,8 +17,9 @@ from its fit unit for the curves where it did not fire.}
 }
 \value{
 A list of data frames: \code{run} (one row, the columns of \code{calib_diag_run} that the writer
-fills in), \code{curve}, \code{pattern}, \code{finding} and \code{action} (the columns of the tables, without
-\code{run_id}). Stops with an error if the report has no fit units: an experiment without fits is
+fills in), \code{curve}, \code{group} (one row per multiplate group, method and fit job, the fit unit: the
+part shared by the curves fitted together, stored once; a curve finds its row by its own \code{fit_job_id}), \code{pattern}, \code{finding} and \code{action} (the columns of the
+tables, without \code{run_id}). Every table but \code{group} is keyed by \code{curve_id} and \code{method}. Stops with an error if the report has no fit units: an experiment without fits is
 a failed evaluation, not an evaluation with no findings.
 }
 \description{

@@ -181,12 +181,13 @@ fit_diag_publish_rules <- function(con) {
 
 #' Write the rows of one evaluation
 #'
-#' Writes the run header and the curve, pattern, finding and action rows from
+#' Writes the run header and the curve, group, pattern, finding and action rows from
 #' [fit_diag_tables()], under a new `run_id` given by the database. The run is written **not
 #' current** (`is_current = false`); [fit_diag_promote_run()] makes it current. The rows are
-#' checked again with `curveRcore::validate_diag_table()`. Every row is keyed by `run_id`,
-#' `curve_id` and `method` and is refused by the database if its `curve_id` is not in
-#' `curve_lookup`.
+#' checked again with `curveRcore::validate_diag_table()`. Every row but the group rows is keyed by
+#' `run_id`, `curve_id` and `method` and is refused by the database if its `curve_id` is not in
+#' `curve_lookup`; a group row (the part shared by the curves fitted together, stored once) is keyed by
+#' `run_id`, `multiplate_group_id`, `method` and `fit_job_id`.
 #'
 #' This function begins no transaction; call it inside the worker's transaction, so that a
 #' failure leaves no half run.
@@ -198,7 +199,7 @@ fit_diag_publish_rules <- function(con) {
 #' @export
 fit_diag_insert_run <- function(con, tables) {
   curveRcore::validate_diag_table(tables$run, "run")
-  for (nm in c("curve", "pattern", "finding", "action")) {
+  for (nm in c("curve", "group", "pattern", "finding", "action")) {
     x <- tables[[nm]]; x$run_id <- rep(0, nrow(x)); curveRcore::validate_diag_table(x, nm)
   }
   run <- tables$run
@@ -209,7 +210,7 @@ fit_diag_insert_run <- function(con, tables) {
     x <- tables[[nm]]
     if (nrow(x)) .insert_rows(con, paste0("calib_diag_", nm), data.frame(run_id = rep(rid, nrow(x)), x, stringsAsFactors = FALSE), jsonb = jsonb)
   }
-  child("curve", "detail_json"); child("pattern", "evidence_json"); child("finding"); child("action")
+  child("curve", "detail_json"); child("group", "group_json"); child("pattern", "evidence_json"); child("finding"); child("action")
   rid
 }
 
@@ -240,7 +241,7 @@ fit_diag_promote_run <- function(con, run_id) {
 
 #' Remove the detail rows of older evaluations
 #'
-#' Keeps the detail rows (curve, pattern, finding and action) of the latest `keep` evaluations of
+#' Keeps the detail rows (curve, group, pattern, finding and action) of the latest `keep` evaluations of
 #' the experiment and of the current one; deletes those of older ones and sets `details_pruned`
 #' on their run rows, which stay. Failed runs have no detail rows and are not counted.
 #'
@@ -248,10 +249,11 @@ fit_diag_promote_run <- function(con, run_id) {
 #'
 #' @param con A DBI connection to PostgreSQL.
 #' @param project,study,experiment The project id, study accession and experiment accession.
-#' @param keep How many of the latest evaluations keep their detail rows (default 2).
+#' @param keep How many of the latest evaluations keep their detail rows (default 1: only the current
+#'   run keeps them).
 #' @return The number of runs pruned, invisibly.
 #' @export
-fit_diag_prune <- function(con, project, study, experiment, keep = 2L) {
+fit_diag_prune <- function(con, project, study, experiment, keep = 1L) {
   if (!is.numeric(keep) || length(keep) != 1L || keep < 1) stop("fit_diag_prune: keep must be 1 or more", call. = FALSE)
   runs <- DBI::dbGetQuery(con, sprintf(
     "SELECT run_id, is_current FROM %s WHERE project_id = $1 AND study_accession = $2 AND experiment_accession = $3
@@ -260,6 +262,7 @@ fit_diag_prune <- function(con, project, study, experiment, keep = 2L) {
   old <- as.numeric(runs$run_id)[seq_len(nrow(runs)) > keep & !runs$is_current]
   for (id in old) {
     DBI::dbExecute(con, sprintf("DELETE FROM %s WHERE run_id = $1", .tbl("calib_diag_curve")), params = list(id))   # cascades
+    DBI::dbExecute(con, sprintf("DELETE FROM %s WHERE run_id = $1", .tbl("calib_diag_group")), params = list(id))
     DBI::dbExecute(con, sprintf("UPDATE %s SET details_pruned = true WHERE run_id = $1", .tbl("calib_diag_run")), params = list(id))
   }
   invisible(length(old))

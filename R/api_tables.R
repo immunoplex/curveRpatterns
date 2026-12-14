@@ -25,8 +25,9 @@
 .dt_json <- function(x)
   as.character(jsonlite::toJSON(x, auto_unbox = TRUE, null = "null", na = "null", digits = NA, dataframe = "rows"))
 
-# One curve's detail: its own slice of the unit's tables and flags, and a copy of the group-level part
-# (layer 3 of the report, per curve). `i` is the position of the curve in the unit.
+# One curve's detail: its own slice of the unit's tables and flags. The part shared by the curves of the
+# unit is NOT copied here (curveRcore 0.17.0): it is one row of calib_diag_group, see .group_detail().
+# `i` is the position of the curve in the unit.
 .curve_detail <- function(u, i) {
   plate <- u$plates[i]
   per_plate <- Filter(function(t) is.data.frame(t) && "plate" %in% names(t), u$tables)
@@ -36,9 +37,14 @@
                 is_fallback = u$curve_ids[i] %in% u$fallback_ids,
                 flags = unlist(flags, use.names = FALSE),
                 tables = lapply(per_plate, function(t) t[as.character(t$plate) == plate, , drop = FALSE]))
+  .dt_json(curve)
+}
+
+# The part shared by the curves of a fit unit: stored once per run, multiplate group, method and fit job.
+.group_detail <- function(u) {
+  group_tabs <- Filter(function(t) !(is.data.frame(t) && "plate" %in% names(t)), u$tables)
   drop <- c("findings", "strategy", "tables", "curve_ids", "plates", "fallback_ids")
-  group <- c(u[setdiff(names(u), drop)], list(tables = group_tabs, plates = u$plates))
-  .dt_json(list(curve = curve, group = group))
+  .dt_json(c(u[setdiff(names(u), drop)], list(tables = group_tabs, plates = u$plates)))
 }
 
 #' The rows of one evaluation, per curve and method
@@ -67,8 +73,9 @@
 #'   `hash`, the list from [fit_diag_input_hash()] (required); `stamps`, the list from
 #'   [fit_diag_stamps()]; `seconds`, `source_job_id` and `trigger` (all optional).
 #' @return A list of data frames: `run` (one row, the columns of `calib_diag_run` that the writer
-#'   fills in), `curve`, `pattern`, `finding` and `action` (the columns of the tables, without
-#'   `run_id`). Stops with an error if the report has no fit units: an experiment without fits is
+#'   fills in), `curve`, `group` (one row per multiplate group, method and fit job, the fit unit: the
+#'   part shared by the curves fitted together, stored once; a curve finds its row by its own `fit_job_id`), `pattern`, `finding` and `action` (the columns of the
+#'   tables, without `run_id`). Every table but `group` is keyed by `curve_id` and `method`. Stops with an error if the report has no fit units: an experiment without fits is
 #'   a failed evaluation, not an evaluation with no findings.
 #' @seealso [fit_diag_report()], [fit_diag_input_hash()]
 #' @export
@@ -91,6 +98,14 @@ fit_diag_tables <- function(report, run_meta) {
   rownames(curve) <- NULL
   key <- paste(curve$curve_id, curve$method)
   if (anyDuplicated(key)) stop("fit_diag_tables: a curve appears in two fit units of one method", call. = FALSE)
+
+  # ---- group: the part shared by the curves of a fit unit, once (curveRcore 0.17.0) ----------
+  grp <- do.call(rbind, lapply(units, function(u)
+    data.frame(multiplate_group_id = as.character(u$group), method = u$method, fit_job_id = as.character(u$job_id),
+               n_curves = length(u$curve_ids), group_json = .group_detail(u), stringsAsFactors = FALSE)))
+  rownames(grp) <- NULL
+  if (anyDuplicated(paste(grp$multiplate_group_id, grp$method, grp$fit_job_id)))
+    stop("fit_diag_tables: two fit units have the same multiplate group, method and fit job (the group table is keyed by all three)", call. = FALSE)
 
   # ---- pattern: 19 rows per curve and method -------------------------------------------------
   pat <- .tables_patterns(report, curve)
@@ -119,10 +134,10 @@ fit_diag_tables <- function(report, run_meta) {
     trigger = as.character(or_na(run_meta$trigger, NA_character_)), stringsAsFactors = FALSE)
 
   curve$unit <- NULL
-  out <- list(run = run, curve = curve, pattern = pat, finding = fnd, action = act)
+  out <- list(run = run, curve = curve, group = grp, pattern = pat, finding = fnd, action = act)
   # the contract refuses what it does not accept: check before the writer sees it
   curveRcore::validate_diag_table(run, "run")
-  for (nm in c("curve", "pattern", "finding", "action")) {
+  for (nm in c("curve", "group", "pattern", "finding", "action")) {
     x <- out[[nm]]; x$run_id <- rep(0, nrow(x))
     curveRcore::validate_diag_table(x, nm)
   }
