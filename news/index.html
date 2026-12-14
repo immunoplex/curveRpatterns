@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRpatterns</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,8 +33,8 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.1.0.9000" id="curverpatterns-0109000-development-becomes-020">curveRpatterns 0.1.0.9000 (development; becomes 0.2.0)<a class="anchor" aria-label="anchor" href="#curverpatterns-0109000-development-becomes-020"></a></h2>
-<p>Toward 0.2.0: a public API and a writer of stored results, built on the per-curve basis of <code>curveRcore</code> 0.16.0 (design note <code>curverpatterns_api_and_writer.md</code> in the I-SPI repository). This part adds the functions that <strong>read</strong> what an evaluation needs.</p>
+<h2 class="pkg-version" data-toc-text="0.2.0" id="curverpatterns-020">curveRpatterns 0.2.0<a class="anchor" aria-label="anchor" href="#curverpatterns-020"></a></h2>
+<p>A public API to read what an evaluation needs, build the stored rows and write them, on the per-curve basis of <code>curveRcore</code> 0.16.0 (design note <code>curverpatterns_api_and_writer.md</code> in the I-SPI repository). <strong>Every stored diagnostic is one row per <code>run_id</code>, <code>curve_id</code> and <code>method</code>; the package never stores anything at another grain, and the database refuses a <code>curve_id</code> that is not in <code>curve_lookup</code>.</strong> The worker calls the parts inside its own transaction; the package begins none. The findings, detectors, cards and thresholds are unchanged. Requires <code>curveRcore</code> 0.16.0 or later.</p>
 <ul><li>
 <strong>Six new exports.</strong> <code><a href="../reference/fit_diag_settings.html">fit_diag_settings()</a></code> (the resolved settings of an experiment), <code><a href="../reference/fit_diag_stamps.html">fit_diag_stamps()</a></code> (row counts, latest times and job counts of the stored fits, and the settings stamps), <code><a href="../reference/fit_diag_rule_info.html">fit_diag_rule_info()</a></code> (rule, report and package versions and the thresholds hash), <code><a href="../reference/fit_diag_input_hash.html">fit_diag_input_hash()</a></code> (the fingerprint of fits, settings and rules), <code><a href="../reference/fit_diag_report.html">fit_diag_report()</a></code> (the findings and pattern report, under its public name) and <code><a href="../reference/fit_diag_severity.html">fit_diag_severity()</a></code> (the overall severity of a report). None writes to the database. An unreadable table stops <code><a href="../reference/fit_diag_stamps.html">fit_diag_stamps()</a></code> with an error; it is never read as “nothing changed”.</li>
 <li>

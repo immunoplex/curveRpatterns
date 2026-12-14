@@ -1,11 +1,16 @@
 # Changelog
 
-## curveRpatterns 0.1.0.9000 (development; becomes 0.2.0)
+## curveRpatterns 0.2.0
 
-Toward 0.2.0: a public API and a writer of stored results, built on the
-per-curve basis of `curveRcore` 0.16.0 (design note
-`curverpatterns_api_and_writer.md` in the I-SPI repository). This part
-adds the functions that **read** what an evaluation needs.
+A public API to read what an evaluation needs, build the stored rows and
+write them, on the per-curve basis of `curveRcore` 0.16.0 (design note
+`curverpatterns_api_and_writer.md` in the I-SPI repository). **Every
+stored diagnostic is one row per `run_id`, `curve_id` and `method`; the
+package never stores anything at another grain, and the database refuses
+a `curve_id` that is not in `curve_lookup`.** The worker calls the parts
+inside its own transaction; the package begins none. The findings,
+detectors, cards and thresholds are unchanged. Requires `curveRcore`
+0.16.0 or later.
 
 - **Six new exports.**
   [`fit_diag_settings()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_settings.md)

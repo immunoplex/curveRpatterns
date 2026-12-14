@@ -9,7 +9,8 @@ for the upper end, L1 to L10 for the lower end), each with an evidence
 card. It holds the rules, the thresholds and the versions, so that the
 compute worker and the I-SPI application use the same ones.
 
-**Status: version 0.1.0, the first release.** The package contains:
+**Status: version 0.2.0** (0.1.0 was the first release; 0.2.0 adds the
+read, table and write functions). The package contains:
 
 - the findings engine and the 19 pattern detectors (`R/engine.R`,
   `R/report.R`, `R/thresholds.R`) and the input fingerprint;
@@ -23,6 +24,15 @@ compute worker and the I-SPI application use the same ones.
   declares the tables and columns it reads, so that
   [`check_fetch_schema()`](https://immunoplex.github.io/curveRpatterns/reference/check_fetch_schema.md)
   can compare them with the `curveRcore` schema;
+- the API for the worker: read functions
+  ([`fit_diag_stamps()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_stamps.md),
+  [`fit_diag_input_hash()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_input_hash.md),
+  [`fit_diag_report()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_report.md)),
+  [`fit_diag_tables()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_tables.md)
+  (the rows, one per curve and method) and the writers
+  ([`fit_diag_insert_run()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_insert_run.md),
+  [`fit_diag_promote_run()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_promote_run.md)
+  and others), none of which begins a transaction;
 - tests, and continuous integration that runs the package check against
   PostgreSQL on two versions of `curveRcore` and checks the declared
   schema uses.
