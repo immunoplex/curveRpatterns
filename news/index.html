@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRpatterns</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +32,16 @@
       <small>Source: <a href="https://github.com/immunoplex/curveRpatterns/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.1.0.9000" id="curverpatterns-0109000-development-becomes-020">curveRpatterns 0.1.0.9000 (development; becomes 0.2.0)<a class="anchor" aria-label="anchor" href="#curverpatterns-0109000-development-becomes-020"></a></h2>
+<p>Toward 0.2.0: a public API and a writer of stored results, built on the per-curve basis of <code>curveRcore</code> 0.16.0 (design note <code>curverpatterns_api_and_writer.md</code> in the I-SPI repository). This part adds the functions that <strong>read</strong> what an evaluation needs.</p>
+<ul><li>
+<strong>Six new exports.</strong> <code><a href="../reference/fit_diag_settings.html">fit_diag_settings()</a></code> (the resolved settings of an experiment), <code><a href="../reference/fit_diag_stamps.html">fit_diag_stamps()</a></code> (row counts, latest times and job counts of the stored fits, and the settings stamps), <code><a href="../reference/fit_diag_rule_info.html">fit_diag_rule_info()</a></code> (rule, report and package versions and the thresholds hash), <code><a href="../reference/fit_diag_input_hash.html">fit_diag_input_hash()</a></code> (the fingerprint of fits, settings and rules), <code><a href="../reference/fit_diag_report.html">fit_diag_report()</a></code> (the findings and pattern report, under its public name) and <code><a href="../reference/fit_diag_severity.html">fit_diag_severity()</a></code> (the overall severity of a report). None writes to the database. An unreadable table stops <code><a href="../reference/fit_diag_stamps.html">fit_diag_stamps()</a></code> with an error; it is never read as “nothing changed”.</li>
+<li>
+<strong><code>all_curves</code> option.</strong> <code>fit_diag_report(all_curves = TRUE)</code> makes the detectors that compute per curve return a row for every curve, not only the fired ones, because every evaluated curve is stored under the basis rule. The default is unchanged; no detector, threshold or card changes.</li>
+<li>
+<strong>Requires <code>curveRcore</code> 0.16.0 or later</strong> (the basis rule and the reshaped diagnostics tables). CI checks against <code>v0.16.0</code> and <code>main</code>. <code><a href="../reference/schema_uses.html">schema_uses()</a></code> now declares <code>job_id</code> and <code>created_at</code> of the fit, standards and samples tables, which the stamps read.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="curverpatterns-010">curveRpatterns 0.1.0<a class="anchor" aria-label="anchor" href="#curverpatterns-010"></a></h2>
 <p>First release. It moves the fit-pattern findings out of the I-SPI application into a package of their own, so that the compute worker and the application use the same rules, thresholds and versions. Nothing a user sees changes.</p>

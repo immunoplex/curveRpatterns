@@ -51,5 +51,5 @@ names(schema_uses())
 #> [17] "madi_results.calib_settings_meta"
 schema_uses()[["madi_results.calib_fit"]]
 #> [1] "curve_id"    "method"      "model_name"  "is_best"     "is_fallback"
-#> [6] "eligible"    "job_id"     
+#> [6] "eligible"    "job_id"      "created_at" 
 ```

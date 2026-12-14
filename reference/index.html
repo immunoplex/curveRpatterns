@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRpatterns</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,6 +61,66 @@
 
         </dt>
         <dd>Check a database against what the fetch queries read</dd>
+      </dl></div><div class="section level2">
+      <h2 id="what-an-evaluation-depends-on">What an evaluation depends on<a class="anchor" aria-label="anchor" href="#what-an-evaluation-depends-on"></a></h2>
+
+      <div class="section-desc"><p>Read the resolved settings and the change stamps of an experiment, the rule information of the installation, and combine them into the input hash that tells whether a stored evaluation is still current. None of these writes to the database.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="fit_diag_settings.html">fit_diag_settings()</a></code>
+
+        </dt>
+        <dd>The resolved settings of an experiment</dd>
+
+        <dt>
+
+          <code><a href="fit_diag_stamps.html">fit_diag_stamps()</a></code>
+
+        </dt>
+        <dd>Change stamps of the stored fits and settings of an experiment</dd>
+
+        <dt>
+
+          <code><a href="fit_diag_rule_info.html">fit_diag_rule_info()</a></code>
+
+        </dt>
+        <dd>The rule information of this installation</dd>
+
+        <dt>
+
+          <code><a href="fit_diag_input_hash.html">fit_diag_input_hash()</a></code>
+
+        </dt>
+        <dd>The input hash of an evaluation</dd>
+      </dl></div><div class="section level2">
+      <h2 id="the-report">The report<a class="anchor" aria-label="anchor" href="#the-report"></a></h2>
+
+      <div class="section-desc"><p>Run the findings and the pattern engine on the fetched frames; pure computation.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="fit_diag_report.html">fit_diag_report()</a></code>
+
+        </dt>
+        <dd>Build the fit diagnostics report from the fetched frames</dd>
+
+        <dt>
+
+          <code><a href="fit_diag_severity.html">fit_diag_severity()</a></code>
+
+        </dt>
+        <dd>The overall severity of a report</dd>
       </dl></div><div class="section level2">
       <h2 id="documentation-of-the-pattern-cards">Documentation of the pattern cards<a class="anchor" aria-label="anchor" href="#documentation-of-the-pattern-cards"></a></h2>
 

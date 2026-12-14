@@ -61,6 +61,32 @@ declaration.
 - [`check_fetch_schema()`](https://immunoplex.github.io/curveRpatterns/reference/check_fetch_schema.md)
   : Check a database against what the fetch queries read
 
+## What an evaluation depends on
+
+Read the resolved settings and the change stamps of an experiment, the
+rule information of the installation, and combine them into the input
+hash that tells whether a stored evaluation is still current. None of
+these writes to the database.
+
+- [`fit_diag_settings()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_settings.md)
+  : The resolved settings of an experiment
+- [`fit_diag_stamps()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_stamps.md)
+  : Change stamps of the stored fits and settings of an experiment
+- [`fit_diag_rule_info()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_rule_info.md)
+  : The rule information of this installation
+- [`fit_diag_input_hash()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_input_hash.md)
+  : The input hash of an evaluation
+
+## The report
+
+Run the findings and the pattern engine on the fetched frames; pure
+computation.
+
+- [`fit_diag_report()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_report.md)
+  : Build the fit diagnostics report from the fetched frames
+- [`fit_diag_severity()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_severity.md)
+  : The overall severity of a report
+
 ## Documentation of the pattern cards
 
 Generate the help topics from the 19 pattern cards.
