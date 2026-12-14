@@ -9,8 +9,9 @@ for the upper end, L1 to L10 for the lower end), each with an evidence
 card. It holds the rules, the thresholds and the versions, so that the
 compute worker and the I-SPI application use the same ones.
 
-**Status: version 0.2.0** (0.1.0 was the first release; 0.2.0 adds the
-read, table and write functions). The package contains:
+**Status: version 0.3.0** (0.1.0 was the first release; 0.2.0 added the
+read, table and write functions; 0.3.0 stores the shared group part of a
+fit once). The package contains:
 
 - the findings engine and the 19 pattern detectors (`R/engine.R`,
   `R/report.R`, `R/thresholds.R`) and the input fingerprint;
@@ -29,15 +30,15 @@ read, table and write functions). The package contains:
   [`fit_diag_input_hash()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_input_hash.md),
   [`fit_diag_report()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_report.md)),
   [`fit_diag_tables()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_tables.md)
-  (the rows, one per curve and method) and the writers
+  (the rows, one per curve and method, and one per fit unit for the
+  shared group part) and the writers
   ([`fit_diag_insert_run()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_insert_run.md),
   [`fit_diag_promote_run()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_promote_run.md)
   and others), none of which begins a transaction;
 - tests, and continuous integration that runs the package check against
-  PostgreSQL on two versions of `curveRcore` and checks the declared
-  schema uses.
+  PostgreSQL on two versions of `curveRcore` (0.17.1 and `main`) and
+  checks the declared schema uses.
 
-Writing the findings back to the database is not part of this release.
 The package is at version 0.x, so the interface may still change between
 minor versions. `NEWS.md` lists what changed.
 
@@ -45,7 +46,7 @@ minor versions. `NEWS.md` lists what changed.
 
 | Package | Role |
 |----|----|
-| `curveRcore` | Model mathematics, result classes and the database schema (`calib_*` tables, including the `calib_diag_*` tables this package writes to in a later release) |
+| `curveRcore` | Model mathematics, result classes and the database schema (`calib_*` tables, including the `calib_diag_*` tables this package writes to) |
 | `curveRpatterns` | The findings engine, the pattern detectors, the cards and the input fingerprint |
 | I-SPI, i-spi-compute | The application and the compute worker that use it |
 

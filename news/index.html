@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRpatterns</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.2.0.9000" id="curverpatterns-0209000-development-becomes-030">curveRpatterns 0.2.0.9000 (development; becomes 0.3.0)<a class="anchor" aria-label="anchor" href="#curverpatterns-0209000-development-becomes-030"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.3.0" id="curverpatterns-030">curveRpatterns 0.3.0<a class="anchor" aria-label="anchor" href="#curverpatterns-030"></a></h2>
 <p><strong>The shared part of a fit group is stored once</strong> (curveRcore 0.17.1, schema 0.11.1; a reviewed exception to the per-curve key, see its NEWS). Measured on six experiments of two production projects, copying the group part onto every member curve made one run about 340 MB; stored once it is about 55 MB.</p>
 <ul><li>
 <code><a href="../reference/fit_diag_tables.html">fit_diag_tables()</a></code> returns a new frame, <code>group</code>: one row per multiplate group, method and fit job (the fit unit) with <code>fit_job_id</code>, <code>n_curves</code> and <code>group_json</code>. A curve’s <code>detail_json</code> is now its own slice only, with no <code>group</code> part; a curve finds its group row by <code>curve_lookup.multiplate_group_id</code>, its <code>method</code> and its own <code>fit_job_id</code>. Two fit units with the same group, method and job are refused.</li>

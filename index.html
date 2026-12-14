@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">curveRpatterns</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,15 +50,15 @@
 </h1></div>
 <p>Fit-pattern findings for immunoassay calibration curves.</p>
 <p><code>curveRpatterns</code> reads the stored fits of one experiment from the <code>curveRcore</code> calibration tables, works out the findings of each fit unit, and recognises the 19 documented fit-failure patterns (P1 to P9 for the upper end, L1 to L10 for the lower end), each with an evidence card. It holds the rules, the thresholds and the versions, so that the compute worker and the I-SPI application use the same ones.</p>
-<p><strong>Status: version 0.2.0</strong> (0.1.0 was the first release; 0.2.0 adds the read, table and write functions). The package contains:</p>
+<p><strong>Status: version 0.3.0</strong> (0.1.0 was the first release; 0.2.0 added the read, table and write functions; 0.3.0 stores the shared group part of a fit once). The package contains:</p>
 <ul>
 <li>the findings engine and the 19 pattern detectors (<code>R/engine.R</code>, <code>R/report.R</code>, <code>R/thresholds.R</code>) and the input fingerprint;</li>
 <li>the pattern cards (<code>inst/cards/</code>) with the generated pattern topics and the literature notes they cite (<code>inst/topics/</code>), built by <code><a href="reference/cards_docs_build.html">cards_docs_build()</a></code>;</li>
 <li>the fetch layer: <code><a href="reference/fit_diag_fetch.html">fit_diag_fetch()</a></code> reads one experiment from the database, and <code><a href="reference/schema_uses.html">schema_uses()</a></code> declares the tables and columns it reads, so that <code><a href="reference/check_fetch_schema.html">check_fetch_schema()</a></code> can compare them with the <code>curveRcore</code> schema;</li>
-<li>the API for the worker: read functions (<code><a href="reference/fit_diag_stamps.html">fit_diag_stamps()</a></code>, <code><a href="reference/fit_diag_input_hash.html">fit_diag_input_hash()</a></code>, <code><a href="reference/fit_diag_report.html">fit_diag_report()</a></code>), <code><a href="reference/fit_diag_tables.html">fit_diag_tables()</a></code> (the rows, one per curve and method) and the writers (<code><a href="reference/fit_diag_insert_run.html">fit_diag_insert_run()</a></code>, <code><a href="reference/fit_diag_promote_run.html">fit_diag_promote_run()</a></code> and others), none of which begins a transaction;</li>
-<li>tests, and continuous integration that runs the package check against PostgreSQL on two versions of <code>curveRcore</code> and checks the declared schema uses.</li>
+<li>the API for the worker: read functions (<code><a href="reference/fit_diag_stamps.html">fit_diag_stamps()</a></code>, <code><a href="reference/fit_diag_input_hash.html">fit_diag_input_hash()</a></code>, <code><a href="reference/fit_diag_report.html">fit_diag_report()</a></code>), <code><a href="reference/fit_diag_tables.html">fit_diag_tables()</a></code> (the rows, one per curve and method, and one per fit unit for the shared group part) and the writers (<code><a href="reference/fit_diag_insert_run.html">fit_diag_insert_run()</a></code>, <code><a href="reference/fit_diag_promote_run.html">fit_diag_promote_run()</a></code> and others), none of which begins a transaction;</li>
+<li>tests, and continuous integration that runs the package check against PostgreSQL on two versions of <code>curveRcore</code> (0.17.1 and <code>main</code>) and checks the declared schema uses.</li>
 </ul>
-<p>Writing the findings back to the database is not part of this release. The package is at version 0.x, so the interface may still change between minor versions. <code>NEWS.md</code> lists what changed.</p>
+<p>The package is at version 0.x, so the interface may still change between minor versions. <code>NEWS.md</code> lists what changed.</p>
 <div class="section level2">
 <h2 id="where-it-fits">Where it fits<a class="anchor" aria-label="anchor" href="#where-it-fits"></a>
 </h2>
@@ -74,7 +74,7 @@
 <tbody>
 <tr>
 <td><code>curveRcore</code></td>
-<td>Model mathematics, result classes and the database schema (<code>calib_*</code> tables, including the <code>calib_diag_*</code> tables this package writes to in a later release)</td>
+<td>Model mathematics, result classes and the database schema (<code>calib_*</code> tables, including the <code>calib_diag_*</code> tables this package writes to)</td>
 </tr>
 <tr>
 <td><code>curveRpatterns</code></td>
