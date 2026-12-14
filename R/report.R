@@ -281,7 +281,7 @@
                model = model, n_plates = n, plates = plates,
                antigen = u$antigen[1], feature = u$feature[1], source = u$source[1],
                wavelength = u$wavelength[1], mixed_models = length(unique(u$model)) > 1L,
-               fallback = any(u$is_fallback))
+               fallback = any(u$is_fallback), fallback_ids = cids[u$is_fallback])
   tabs <- list()
   if (info$mixed_models)
     add("mixed-models", "info", "Plates in this fit unit selected different models.",
@@ -887,6 +887,8 @@ fit_diag_build <- function(d, scope = list(), patterns = TRUE, all_curves = FALS
       action = "Check the Bayesian unit's findings. Fits from before curveR 0.6.0 used blanks in the Bayesian likelihood: recompute. For absorbance use noise_model = add_prop.",
       card = "", stringsAsFactors = FALSE))
   }
+  # the curves that an experiment-level finding names (the finding text lists at most ten of them)
+  out$experiment_curves <- if (length(both)) list("bayes-fails-freq-passes" = both) else list()
   out$findings <- rbind(extra, do.call(rbind, lapply(out$units, `[[`, "findings")))
   out$strategy <- rbind(out$strategy, do.call(rbind, lapply(out$units, `[[`, "strategy")))
   out$weak_standard <- fit_diag_weak_standard_summary(out)
