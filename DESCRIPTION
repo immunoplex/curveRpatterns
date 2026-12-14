@@ -30,3 +30,4 @@ Collate:
     'cards_docs.R'
     'fingerprint.R'
     'api_read.R'
+    'api_tables.R'
