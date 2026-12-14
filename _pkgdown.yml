@@ -34,6 +34,17 @@ reference:
   - fit_diag_report
   - fit_diag_severity
   - fit_diag_tables
+- title: Writing the stored results
+  desc: >
+    The parts the worker calls inside its own transaction; none of them begins or ends one.
+  contents:
+  - fit_diag_lock
+  - fit_diag_current_run
+  - fit_diag_publish_rules
+  - fit_diag_insert_run
+  - fit_diag_promote_run
+  - fit_diag_prune
+  - fit_diag_record_failure
 - title: Documentation of the pattern cards
   desc: Generate the help topics from the 19 pattern cards.
   contents:
