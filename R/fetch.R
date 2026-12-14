@@ -22,6 +22,8 @@
 #      same defaults);
 #   3. the roxygen block above fit_diag_fetch();
 #   4. the top-level stopifnot(requireNamespace("DBI")) lines are gone (DBI is an Import).
+#   5. (0.2.0) the block of fit_diag_fetch() that resolves the settings moved, unchanged, into
+#      .fd_settings_frame(), so that fit_diag_settings() reads the same frame without the other pieces.
 # The comments are the original ones. The tables and columns that the queries read are
 # declared in schema_uses.R, and a test checks the declaration against the SQL.
 # =============================================================================
@@ -358,6 +360,19 @@ export_settings_scoped <- function(con, project, study) {
     params = list(project, study))
 }
 
+# The resolved settings of an experiment, one row per (feature, antigen, param): the frame that
+# fit_diag_fetch() returns as `settings` and that fit_diag_settings() returns for the input hash.
+.fd_settings_frame <- function(con, project, study, experiment, lookup) {
+  fa <- unique(lookup[intersect(c("feature", "antigen"), names(lookup))])
+  do.call(rbind, lapply(seq_len(nrow(fa)), function(i) {
+    r <- resolve_settings_scoped(con, project, study, experiment, feature = fa$feature[i], antigen = fa$antigen[i])
+    r <- r[r$param_name %in% FD_SETTINGS, , drop = FALSE]
+    if (!nrow(r)) return(NULL)
+    data.frame(feature = fa$feature[i], antigen = fa$antigen[i], param = r$param_name,
+               value = as.character(r$value_text), stringsAsFactors = FALSE)
+  }))
+}
+
 #' Fetch every frame the fit-diagnostics report and the pattern engine read
 #'
 #' Runs the queries for one experiment: the curve registry, the effective settings
@@ -387,16 +402,7 @@ fit_diag_fetch <- function(con, project, study, experiment) {
     .tbl("curve_lookup")), params = list(project, study, experiment)))
   lookup <- try1(function() fetch_curve_lookup_scoped(con, project, study, experiment))
   # Effective settings per (feature, antigen): the cascade can differ by antigen.
-  settings <- try1(function() {
-    fa <- unique(lookup[intersect(c("feature", "antigen"), names(lookup))])
-    do.call(rbind, lapply(seq_len(nrow(fa)), function(i) {
-      r <- resolve_settings_scoped(con, project, study, experiment, feature = fa$feature[i], antigen = fa$antigen[i])
-      r <- r[r$param_name %in% FD_SETTINGS, , drop = FALSE]
-      if (!nrow(r)) return(NULL)
-      data.frame(feature = fa$feature[i], antigen = fa$antigen[i], param = r$param_name,
-                 value = as.character(r$value_text), stringsAsFactors = FALSE)
-    }))
-  })
+  settings <- try1(function() .fd_settings_frame(con, project, study, experiment, lookup))
   # Provenance: the override rows that exist for this experiment (any tier, with who/when)
   # and what the STUDY-level value is, so an experiment/feature/antigen override that
   # differs from it can be called out.

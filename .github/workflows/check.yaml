@@ -2,7 +2,7 @@
 # (they are skipped, not failed, on a machine without PostgreSQL), and the schema check: the tables
 # and columns the package reads must be in the curveRcore snapshot.
 #
-# The package is checked against two versions of curveRcore: the oldest it supports (v0.15.2, the
+# The package is checked against two versions of curveRcore: the oldest it supports (v0.16.0, the
 # schema of the declared uses) and the current main branch, so that a change in curveRcore that
 # breaks the declared uses is seen here before a release.
 name: check
@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        curvercore: ['v0.15.2', 'main']
+        curvercore: ['v0.16.0', 'main']
     services:
       postgres:
         image: postgres:16

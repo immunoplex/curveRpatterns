@@ -839,7 +839,7 @@
   do.call(rbind, A)
 }
 
-fit_diag_build <- function(d, scope = list(), patterns = TRUE) {
+fit_diag_build <- function(d, scope = list(), patterns = TRUE, all_curves = FALSE) {
   d <- lapply(d, function(x) {
     if (is.data.frame(x) && "curve_id" %in% names(x)) x$curve_id <- .fd_id(x$curve_id)
     x
@@ -857,7 +857,7 @@ fit_diag_build <- function(d, scope = list(), patterns = TRUE) {
     info$findings <- .fd_add_card(info$findings)
     out$units[[k]] <- info
   }
-  out$patterns <- if (isTRUE(patterns)) .fd_patterns(d, unit_info = unit_info)
+  out$patterns <- if (isTRUE(patterns)) .fd_patterns(d, unit_info = unit_info, all_curves = all_curves)
                   else list(ok = FALSE, error = "The pattern cards are switched off in this installation.")
   # Experiment-level: units fitted on different response scales are not comparable.
   sc <- vapply(out$units, function(i) .fd_or(i$scale, NA_character_), character(1))
@@ -932,6 +932,16 @@ fit_diag_weak_standard_summary <- function(rep, TH = FD_THRESH) {
 
 .fd_sev_rank <- function(s) match(s, c("info", "warn", "error"), nomatch = 0L)
 
+#' The overall severity of a report
+#'
+#' The most serious severity among the findings of a report from [fit_diag_report()].
+#'
+#' @param rep A report from [fit_diag_report()].
+#' @return One of `"ok"` (no findings), `"info"`, `"warn"` or `"error"`.
+#' @examples
+#' fit_diag_severity(list(findings = data.frame(severity = c("info", "warn"))))
+#' fit_diag_severity(list(findings = NULL))
+#' @export
 fit_diag_severity <- function(rep) {
   f <- rep$findings
   if (is.null(f) || !nrow(f)) return("ok")
@@ -967,7 +977,7 @@ fit_diag_severity <- function(rep) {
 # Runs the pattern engine on the fetched frames. Never throws: list(ok = FALSE, error)
 # when the engine is absent or fails. `brief` keeps what layer 2 needs from each card
 # (title, first check, summary) so that the text does not need the cards again.
-.fd_patterns <- function(d, unit_info = NULL) {
+.fd_patterns <- function(d, unit_info = NULL, all_curves = FALSE) {
   need <- c("pattern_ctx_all", "pattern_evaluate", "pattern_summary", "pattern_cards")
   # exists() is called inside a wrapper on purpose: passed straight to vapply it would look
   # only in the global environment, and app.R sources the engine into the server's local one.
@@ -978,7 +988,7 @@ fit_diag_severity <- function(rep) {
                                            diagnostics = d$diagnostics), unit_info = unit_info)
     if (is.null(ctx)) stop("no fit units")
     cards <- pattern_cards()
-    ev <- pattern_evaluate(ctx, cards = cards)
+    ev <- pattern_evaluate(ctx, cards = cards, all_curves = all_curves)
     list(ok = TRUE, eval = ev, summary = pattern_summary(ev), error = NULL,
          rule_version = if (exists("pattern_rule_version", mode = "function")) pattern_rule_version() else NA_character_,
          brief = lapply(cards, function(cd) list(title = cd$title, end = cd$end,
