@@ -16,6 +16,21 @@ reference:
   - fit_diag_fetch
   - schema_uses
   - check_fetch_schema
+- title: What an evaluation depends on
+  desc: >
+    Read the resolved settings and the change stamps of an experiment, the rule information
+    of the installation, and combine them into the input hash that tells whether a stored
+    evaluation is still current. None of these writes to the database.
+  contents:
+  - fit_diag_settings
+  - fit_diag_stamps
+  - fit_diag_rule_info
+  - fit_diag_input_hash
+- title: The report
+  desc: Run the findings and the pattern engine on the fetched frames; pure computation.
+  contents:
+  - fit_diag_report
+  - fit_diag_severity
 - title: Documentation of the pattern cards
   desc: Generate the help topics from the 19 pattern cards.
   contents:

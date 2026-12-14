@@ -18,7 +18,7 @@
 .uses_tables <- list(
   curve_lookup     = c("curve_id", "multiplate_group_id", .uses_nk),
   # calib_* tables are read with `t.*` through .fetch_calib_scoped (with the curve_lookup columns)
-  calib_fit        = c("curve_id", "method", "model_name", "is_best", "is_fallback", "eligible", "job_id"),
+  calib_fit        = c("curve_id", "method", "model_name", "is_best", "is_fallback", "eligible", "job_id", "created_at"),
   calib_fit_diag   = c("curve_id", "method", "fit_seed", "fit_seconds", "rhat_max", "ess_bulk_min",
                        "ess_tail_min", "n_divergent", "pct_divergent", "max_treedepth_hit", "ebfmi_min",
                        "converged", "hessian_condition_number"),
@@ -27,10 +27,10 @@
   calib_gate       = c("curve_id", "method", "model_name", "gate", "passed", "detail"),
   calib_loo        = c("curve_id", "model_name", "pareto_k_bad", "pareto_k_vbad"),
   calib_samples    = c("curve_id", "method", "sampleid", "patientid", "timeperiod", "dilution",
-                       "final_concentration", "predicted_log10_concentration", "censor_class"),
+                       "final_concentration", "predicted_log10_concentration", "censor_class", "job_id", "created_at"),
   calib_diagnostics = c("curve_id", "method", "lloq_log10"),
   calib_standards  = c("curve_id", "method", "well", "dilution", "response_model", "assay_response_raw",
-                       "included", "exclusion_reason"),
+                       "included", "exclusion_reason", "job_id", "created_at"),
   calib_blanks     = c("curve_id", "method", "included", "assay_response_raw"),
   # reached through calib_fit.job_id (calib_run has no curve_id)
   calib_run        = c("job_id", "params", "started_at"),

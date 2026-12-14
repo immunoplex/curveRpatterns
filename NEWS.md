@@ -1,3 +1,11 @@
+# curveRpatterns 0.1.0.9000 (development; becomes 0.2.0)
+
+Toward 0.2.0: a public API and a writer of stored results, built on the per-curve basis of `curveRcore` 0.16.0 (design note `curverpatterns_api_and_writer.md` in the I-SPI repository). This part adds the functions that **read** what an evaluation needs.
+
+* **Six new exports.** `fit_diag_settings()` (the resolved settings of an experiment), `fit_diag_stamps()` (row counts, latest times and job counts of the stored fits, and the settings stamps), `fit_diag_rule_info()` (rule, report and package versions and the thresholds hash), `fit_diag_input_hash()` (the fingerprint of fits, settings and rules), `fit_diag_report()` (the findings and pattern report, under its public name) and `fit_diag_severity()` (the overall severity of a report). None writes to the database. An unreadable table stops `fit_diag_stamps()` with an error; it is never read as "nothing changed".
+* **`all_curves` option.** `fit_diag_report(all_curves = TRUE)` makes the detectors that compute per curve return a row for every curve, not only the fired ones, because every evaluated curve is stored under the basis rule. The default is unchanged; no detector, threshold or card changes.
+* **Requires `curveRcore` 0.16.0 or later** (the basis rule and the reshaped diagnostics tables). CI checks against `v0.16.0` and `main`. `schema_uses()` now declares `job_id` and `created_at` of the fit, standards and samples tables, which the stamps read.
+
 # curveRpatterns 0.1.0
 
 First release. It moves the fit-pattern findings out of the I-SPI application into a package of their own, so that the compute worker and the application use the same rules, thresholds and versions. Nothing a user sees changes.

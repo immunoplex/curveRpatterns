@@ -977,8 +977,10 @@ detect_L1 <- function(ctx, thresh = PATTERN_THRESH, results = NULL) {
 # (curve_id NA) plus one row per curve where a curve-level pattern is detected or indicated:
 #   unit, curve_id, pattern, title, end, level, evidence_json, reason, needs_missing (collapsed with ', '),
 #   rule_version, assess (from the card).
+# all_curves = TRUE writes a curve row for EVERY curve of a detector that computes per curve (not only the
+# fired ones); the default keeps the fired curves only. No detector logic changes.
 # A detector that fails returns not_assessed with the error in `reason` (nothing is dropped silently).
-pattern_evaluate <- function(ctx_list, cards = pattern_cards(), thresh = PATTERN_THRESH) {
+pattern_evaluate <- function(ctx_list, cards = pattern_cards(), thresh = PATTERN_THRESH, all_curves = FALSE) {
   if (!is.null(ctx_list$curve_ids)) ctx_list <- list(ctx_list)     # a single context
   acc <- list()      # one entry per output row, filled by add() below, then made into one data frame
   for (ctx in ctx_list) {
@@ -1001,7 +1003,7 @@ pattern_evaluate <- function(ctx_list, cards = pattern_cards(), thresh = PATTERN
       }
       add(NA_character_, r$level, r$evidence, r$reason, r$needs_missing)
       for (cid in names(r$by_curve))
-        if (r$by_curve[[cid]]$level %in% c("detected", "indicated")) {
+        if (isTRUE(all_curves) || r$by_curve[[cid]]$level %in% c("detected", "indicated")) {
           b <- r$by_curve[[cid]]
           add(cid, b$level, b$evidence, b$reason, b$needs_missing)
         }

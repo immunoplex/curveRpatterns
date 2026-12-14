@@ -1,6 +1,6 @@
 Package: curveRpatterns
 Title: Fit-Pattern Findings for Immunoassay Calibration Curves
-Version: 0.1.0
+Version: 0.1.0.9000
 Authors@R: person("Michael Scot", "Zens", email = "michael.s.zens@dartmouth.edu", role = c("aut", "cre"))
 Description: Reads the stored fits of an immunoassay experiment from the
     curveRcore calibration tables, works out the findings of each fit unit
@@ -12,7 +12,7 @@ Description: Reads the stored fits of an immunoassay experiment from the
 URL: https://immunoplex.github.io/curveRpatterns/, https://github.com/immunoplex/curveRpatterns
 BugReports: https://github.com/immunoplex/curveRpatterns/issues
 Depends: R (>= 4.1.0)
-Imports: curveRcore (>= 0.15.2), DBI, digest, jsonlite, yaml
+Imports: curveRcore (>= 0.16.0), DBI, digest, jsonlite, yaml
 Suggests: bit64, knitr, RPostgres, testthat (>= 3.0.0), withr
 Remotes: immunoplex/curveRcore
 License: AGPL (>= 3)
@@ -29,3 +29,4 @@ Collate:
     'schema_uses.R'
     'cards_docs.R'
     'fingerprint.R'
+    'api_read.R'
