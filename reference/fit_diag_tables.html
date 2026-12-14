@@ -33,7 +33,7 @@ are returned, so a batch that the contract would refuse is caught here."></head>
 
     <a class="navbar-brand me-2" href="../index.html">curveRpatterns</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,7 +55,7 @@ are returned, so a batch that the contract would refuse is caught here."></head>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>The rows of one evaluation, per curve and method</h1>
-      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRpatterns/blob/v0.2.0/R/api_tables.R" class="external-link"><code>R/api_tables.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRpatterns/blob/main/R/api_tables.R" class="external-link"><code>R/api_tables.R</code></a></small>
       <div class="d-none name"><code>fit_diag_tables.Rd</code></div>
     </div>
 
@@ -99,8 +99,9 @@ from its fit unit for the curves where it did not fire.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list of data frames: <code>run</code> (one row, the columns of <code>calib_diag_run</code> that the writer
-fills in), <code>curve</code>, <code>pattern</code>, <code>finding</code> and <code>action</code> (the columns of the tables, without
-<code>run_id</code>). Stops with an error if the report has no fit units: an experiment without fits is
+fills in), <code>curve</code>, <code>group</code> (one row per multiplate group, method and fit job, the fit unit: the
+part shared by the curves fitted together, stored once; a curve finds its row by its own <code>fit_job_id</code>), <code>pattern</code>, <code>finding</code> and <code>action</code> (the columns of the
+tables, without <code>run_id</code>). Every table but <code>group</code> is keyed by <code>curve_id</code> and <code>method</code>. Stops with an error if the report has no fit units: an experiment without fits is
 a failed evaluation, not an evaluation with no findings.</p>
     </div>
     <div class="section level2">

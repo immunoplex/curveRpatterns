@@ -1,5 +1,29 @@
 # Changelog
 
+## curveRpatterns 0.2.0.9000 (development; becomes 0.3.0)
+
+**The shared part of a fit group is stored once** (curveRcore 0.17.1,
+schema 0.11.1; a reviewed exception to the per-curve key, see its NEWS).
+Measured on six experiments of two production projects, copying the
+group part onto every member curve made one run about 340 MB; stored
+once it is about 55 MB.
+
+- [`fit_diag_tables()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_tables.md)
+  returns a new frame, `group`: one row per multiplate group, method and
+  fit job (the fit unit) with `fit_job_id`, `n_curves` and `group_json`.
+  A curve’s `detail_json` is now its own slice only, with no `group`
+  part; a curve finds its group row by
+  `curve_lookup.multiplate_group_id`, its `method` and its own
+  `fit_job_id`. Two fit units with the same group, method and job are
+  refused.
+- [`fit_diag_insert_run()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_insert_run.md)
+  writes the group rows;
+  [`fit_diag_prune()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_prune.md)
+  removes them with the curve rows and now **keeps only the current run
+  by default** (`keep = 1`; the parameter stays).
+- Requires `curveRcore` 0.17.1 or later. CI checks against `v0.17.1` and
+  `main`.
+
 ## curveRpatterns 0.2.0
 
 A public API to read what an evaluation needs, build the stored rows and

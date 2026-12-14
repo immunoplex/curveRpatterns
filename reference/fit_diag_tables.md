@@ -55,10 +55,14 @@ fit_diag_tables(report, run_meta)
 ## Value
 
 A list of data frames: `run` (one row, the columns of `calib_diag_run`
-that the writer fills in), `curve`, `pattern`, `finding` and `action`
-(the columns of the tables, without `run_id`). Stops with an error if
-the report has no fit units: an experiment without fits is a failed
-evaluation, not an evaluation with no findings.
+that the writer fills in), `curve`, `group` (one row per multiplate
+group, method and fit job, the fit unit: the part shared by the curves
+fitted together, stored once; a curve finds its row by its own
+`fit_job_id`), `pattern`, `finding` and `action` (the columns of the
+tables, without `run_id`). Every table but `group` is keyed by
+`curve_id` and `method`. Stops with an error if the report has no fit
+units: an experiment without fits is a failed evaluation, not an
+evaluation with no findings.
 
 ## See also
 

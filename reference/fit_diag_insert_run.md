@@ -1,15 +1,18 @@
 # Write the rows of one evaluation
 
-Writes the run header and the curve, pattern, finding and action rows
-from
+Writes the run header and the curve, group, pattern, finding and action
+rows from
 [`fit_diag_tables()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_tables.md),
 under a new `run_id` given by the database. The run is written **not
 current** (`is_current = false`);
 [`fit_diag_promote_run()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_promote_run.md)
 makes it current. The rows are checked again with
 [`curveRcore::validate_diag_table()`](https://immunoplex.github.io/curveRcore/reference/validate_diag_table.html).
-Every row is keyed by `run_id`, `curve_id` and `method` and is refused
-by the database if its `curve_id` is not in `curve_lookup`.
+Every row but the group rows is keyed by `run_id`, `curve_id` and
+`method` and is refused by the database if its `curve_id` is not in
+`curve_lookup`; a group row (the part shared by the curves fitted
+together, stored once) is keyed by `run_id`, `multiplate_group_id`,
+`method` and `fit_job_id`.
 
 ## Usage
 
