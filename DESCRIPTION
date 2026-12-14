@@ -29,3 +29,4 @@ Collate:
     'schema_uses.R'
     'cards_docs.R'
     'fingerprint.R'
+    'api_read.R'
