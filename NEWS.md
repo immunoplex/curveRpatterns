@@ -1,4 +1,17 @@
-# curveRpatterns 0.0.0.9000
+# curveRpatterns 0.1.0
+
+First release. It moves the fit-pattern findings out of the I-SPI application into a package of their own, so that the compute worker and the application use the same rules, thresholds and versions. Nothing a user sees changes.
+
+* **Findings engine.** The findings of each fit unit (the strategy, the settings, the standards, the per-plate gates and the sampler figures), the 19 pattern detectors (P1 to P9 for the upper end, L1 to L10 for the lower end), the thresholds and versions, and the input fingerprint (`R/engine.R`, `R/report.R`, `R/thresholds.R`, `R/fingerprint.R`).
+* **Pattern cards.** The 19 evidence cards and the finding map (`inst/cards/`), the documentation generator `cards_docs_build()`, the 20 generated pattern topics and the 11 literature notes the cards cite (`inst/topics/`).
+* **Fetch layer.** `fit_diag_fetch(con, project, study, experiment)` reads one experiment from the database, and `schema_uses()` and `check_fetch_schema()` declare and check the tables and columns it reads against the `curveRcore` schema.
+* **Tests and CI.** The findings-engine and card tests moved from I-SPI, a documentation drift test, a masking test for what the package may publish, and tests against a scratch PostgreSQL. CI runs the package check on `curveRcore` 0.15.2 and on its `main`, checks the declared schema uses, and builds the site configuration. It also runs on a version tag.
+* **Not in this release.** Writing findings back to the database, the `patterns` job type in the compute worker, the guides and the website.
+* Requires `curveRcore` 0.15.2 or later. Licence AGPL-3.0-or-later; the use of generative AI is stated in `AI_USE.md`.
+
+The steps that built this release follow.
+
+# curveRpatterns 0.0.0.9000 (development)
 
 * `README.md` and the package help page describe the current contents (engine, cards, fetch layer, CI) instead of the skeleton.
 
