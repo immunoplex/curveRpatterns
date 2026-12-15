@@ -1,4 +1,4 @@
-# curveRpatterns (development version)
+# curveRpatterns 0.4.0
 
 * **The unit's own pattern results are stored in the group row.** Some patterns are judged for a fit unit as a whole (for example the share of its curves with a flagged low-end well). Until now those results reached the stored rows only as a copy on each member curve, so a reader that showed them per curve spread a unit-level verdict over curves that could not be assessed. `calib_diag_group.group_json` now has a `patterns` entry: for each pattern evaluated for the unit, its `level`, `reason`, `needs_missing`, `assess` and `evidence` (counts of curves detected, indicated, not detected and not assessed, and the detector's own measures). A reader shows it once per group and shows each curve's own verdict from `calib_diag_pattern`. No schema change, no new grain: the group row is still keyed by multiplate group, method and fit job. Groups written before this change have no `patterns` entry until their experiment is evaluated again.
 
