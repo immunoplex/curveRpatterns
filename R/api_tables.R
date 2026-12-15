@@ -41,10 +41,32 @@
 }
 
 # The part shared by the curves of a fit unit: stored once per run, multiplate group, method and fit job.
-.group_detail <- function(u) {
+# `patterns` is the unit's own pattern results (see .unit_patterns()): what was judged about the unit as
+# a whole, such as the count of its curves with a pattern detected. Each curve keeps its own verdict in
+# calib_diag_pattern; this is the unit-level summary a reader shows once per group.
+.group_detail <- function(u, patterns = NULL) {
   group_tabs <- Filter(function(t) !(is.data.frame(t) && "plate" %in% names(t)), u$tables)
   drop <- c("findings", "strategy", "tables", "curve_ids", "plates", "fallback_ids")
-  .dt_json(c(u[setdiff(names(u), drop)], list(tables = group_tabs, plates = u$plates)))
+  g <- c(u[setdiff(names(u), drop)], list(tables = group_tabs, plates = u$plates))
+  if (length(patterns)) g$patterns <- patterns
+  .dt_json(g)
+}
+
+# The unit-level rows of the pattern evaluation (the rows that carry no curve), for one fit unit, as a
+# list keyed by pattern id: level, reason, needs_missing, assess and the evidence (counts of curves
+# detected, indicated, not detected and not assessed, and what the detector measured).
+.unit_patterns <- function(report, unit) {
+  p <- report$patterns
+  if (!isTRUE(p$ok) || is.null(p$eval) || !nrow(p$eval)) return(NULL)
+  x <- p$eval[is.na(p$eval$curve_id) & p$eval$unit == unit, , drop = FALSE]
+  if (!nrow(x)) return(NULL)
+  x <- x[order(match(x$pattern, PATTERN_IDS)), , drop = FALSE]
+  out <- lapply(seq_len(nrow(x)), function(i) {
+    ev <- tryCatch(jsonlite::fromJSON(x$evidence_json[i], simplifyVector = FALSE), error = function(e) NULL)
+    list(level = x$level[i], reason = x$reason[i], needs_missing = .tbl_na(x$needs_missing[i]),
+         assess = if ("assess" %in% names(x)) x$assess[i] else NULL, evidence = ev)
+  })
+  stats::setNames(out, x$pattern)
 }
 
 #' The rows of one evaluation, per curve and method
@@ -106,7 +128,7 @@ fit_diag_tables <- function(report, run_meta) {
   # ---- group: the part shared by the curves of a fit unit, once (curveRcore 0.17.0) ----------
   grp <- do.call(rbind, lapply(units, function(u)
     data.frame(multiplate_group_id = as.character(u$group), method = u$method, fit_job_id = as.character(u$job_id),
-               n_curves = length(u$curve_ids), group_json = .group_detail(u), stringsAsFactors = FALSE)))
+               n_curves = length(u$curve_ids), group_json = .group_detail(u, .unit_patterns(report, u$unit)), stringsAsFactors = FALSE)))
   rownames(grp) <- NULL
   if (anyDuplicated(paste(grp$multiplate_group_id, grp$method, grp$fit_job_id)))
     stop("fit_diag_tables: two fit units have the same multiplate group, method and fit job (the group table is keyed by all three)", call. = FALSE)
