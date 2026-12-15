@@ -124,8 +124,12 @@ fit_diag_current_run <- function(con, project, study, experiment) {
 }
 
 # A fingerprint of a library, equal when the content is equal: JSON columns by parsed content (jsonb
-# does not keep key order or spacing), rows by key, published_at left out.
+# does not keep key order or spacing), rows by key, published_at left out. `engine_version` is left out
+# too: it records which package version published the rows, not what the rules say, so a new release of
+# the package with the same cards, thresholds and topics must find the library "unchanged" (a changed
+# rule needs a new rule_version, whatever the package version).
 .lib_signature <- function(lib) {
+  lib$rules$engine_version <- NULL
   norm <- function(df, key, json) {
     df <- df[do.call(order, c(unname(as.list(df[key])), list(method = "radix"))), , drop = FALSE]
     for (j in intersect(json, names(df)))
@@ -156,7 +160,10 @@ fit_diag_current_run <- function(con, project, study, experiment) {
 #' rule version is already published with the same content, nothing is written; if it is
 #' published with different content, it stops with an error, because an edit of a card or a
 #' threshold must come with a new rule version (otherwise stored evaluations would be shown with
-#' text that is not the text of their rules).
+#' text that is not the text of their rules). The version of the package that published the rows
+#' (`engine_version`) is not part of that comparison: a newer release of the package with the same
+#' rules finds the library `"unchanged"`, and the stored `engine_version` stays that of the first
+#' publication.
 #'
 #' This function begins no transaction: the three tables are written on the connection the
 #' caller controls, so a caller that wants all-or-nothing calls it inside its transaction.
