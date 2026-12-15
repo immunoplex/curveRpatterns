@@ -54,6 +54,9 @@ fit_diag_lock <- function(con, project, study, experiment) {
   invisible(TRUE)
 }
 
+# The advisory-lock key of the first publication of the card library (see fit_diag_publish_rules()).
+.rules_lock_key <- function() "curveRpatterns:publish_rules"
+
 #' The current evaluation of an experiment
 #'
 #' The `calib_diag_run` row that the app shows for the experiment, or none. The worker compares
@@ -158,14 +161,29 @@ fit_diag_current_run <- function(con, project, study, experiment) {
 #' This function begins no transaction: the three tables are written on the connection the
 #' caller controls, so a caller that wants all-or-nothing calls it inside its transaction.
 #'
+#' **Two workers on an empty library.** When the library is not there yet, the first publication
+#' takes a database-wide advisory lock (released when the transaction ends) and looks again, so
+#' two workers that both find it missing do not both insert it: the second waits for the first to
+#' commit and then finds `"unchanged"`. Once the library exists the lock is never taken, so
+#' normal runs do not wait for each other. Call it inside a transaction, as the lock is released
+#' at once outside one, and use the default READ COMMITTED isolation, so the second look sees the
+#' first writer's commit.
+#'
 #' @param con A DBI connection to PostgreSQL.
 #' @return `"published"` or `"unchanged"`, invisibly.
 #' @seealso [fit_diag_rule_info()]
 #' @export
 fit_diag_publish_rules <- function(con) {
   lib <- .rules_library(); rv <- lib$rules$rule_version
-  have <- DBI::dbGetQuery(con, sprintf("SELECT count(*) AS n FROM %s WHERE rule_version = $1", .tbl("calib_diag_rules")),
-                          params = list(rv))$n
+  n_have <- function() DBI::dbGetQuery(con, sprintf("SELECT count(*) AS n FROM %s WHERE rule_version = $1", .tbl("calib_diag_rules")),
+                                        params = list(rv))$n
+  have <- n_have()
+  if (have == 0) {
+    # Not published yet: one writer at a time. Without this, two workers that both saw "none" would
+    # both insert, and the second would fail on the primary key of calib_diag_rules.
+    DBI::dbGetQuery(con, "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", params = list(.rules_lock_key()))
+    have <- n_have()   # a writer that held the lock may have committed it meanwhile
+  }
   if (have > 0) {
     if (identical(.lib_signature(.lib_read(con, rv)), .lib_signature(lib))) return(invisible("unchanged"))
     stop("fit_diag_publish_rules: the card library for rule version '", rv, "' is already published with different content. ",

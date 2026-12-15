@@ -1,3 +1,7 @@
+# curveRpatterns (development version)
+
+* **Fix: two workers writing the first run no longer collide.** `fit_diag_publish_rules()` checked whether the card library was there and then inserted it, so two workers that both found it missing, on a database with no library yet, both inserted; the second failed on the primary key of `calib_diag_rules` and its experiment was recorded as failed. Now the first publication takes a database-wide advisory lock, looks again, and the second worker finds the library `"unchanged"`. Once the library exists no lock is taken. Seen once in production, when two compute tiers ran their first patterns jobs at the same moment.
+
 # curveRpatterns 0.3.0
 
 **The shared part of a fit group is stored once** (curveRcore 0.17.1, schema 0.11.1; a reviewed exception to the per-curve key, see its NEWS). Measured on six experiments of two production projects, copying the group part onto every member curve made one run about 340 MB; stored once it is about 55 MB.
