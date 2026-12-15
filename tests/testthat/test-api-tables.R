@@ -139,6 +139,29 @@ test_that("the shared part is one group row per multiplate group and method, not
   expect_lt(sum(nchar(tb$curve$detail_json)), 2L * n * 400)                 # a few hundred bytes per curve
 })
 
+test_that("the group row carries the unit's own pattern results, once per group, and the curve rows are unchanged", {
+  rp <- mini_report()
+  rp$patterns$eval$evidence_json[rp$patterns$eval$unit == "bayes/G/J" & is.na(rp$patterns$eval$curve_id) & rp$patterns$eval$pattern == "L4"] <-
+    '{"n_curves":2,"n_detected":1,"n_indicated":0,"n_not_detected":1,"n_not_assessed":0,"low_end_share_limit":0.25}'
+  t <- fit_diag_tables(rp, meta_a())
+  gb <- jsonlite::fromJSON(t$group$group_json[t$group$method == "bayesian"], simplifyVector = FALSE)
+  gf <- jsonlite::fromJSON(t$group$group_json[t$group$method == "frequentist"], simplifyVector = FALSE)
+  expect_named(gb$patterns, c("P1", "L4"))                                  # the unit's own rows only, in pattern order
+  expect_equal(gb$patterns$L4$level, "not_detected"); expect_equal(gb$patterns$L4$reason, "r")
+  expect_equal(gb$patterns$L4$evidence$n_detected, 1L); expect_equal(gb$patterns$L4$evidence$low_end_share_limit, 0.25)
+  expect_equal(gf$patterns$P1$level, "detected")                            # the other method's unit has its own
+  expect_null(gb$patterns$L4$curve_id)                                      # no curve grain in the group row
+  # a curve-level row of the same pattern is not in the group
+  expect_false(any(grepl("curve one", t$group$group_json)))
+  # the pattern rows per curve do not change
+  expect_equal(nrow(t$group), 2L)
+  expect_equal(t$pattern$level[t$pattern$curve_id == 1 & t$pattern$method == "bayesian" & t$pattern$pattern == "L4"], "detected")
+  # no pattern results (engine failed): the group row has no patterns key, as before
+  rp$patterns <- list(ok = FALSE, error = "x")
+  t0 <- fit_diag_tables(rp, meta_a())
+  expect_false("patterns" %in% names(jsonlite::fromJSON(t0$group$group_json[1], simplifyVector = FALSE)))
+})
+
 test_that("a group fitted in two jobs has one group row per job, and each curve finds its row by its fit_job_id", {
   rp <- mini_report(); rp$units$b2 <- rp$units$b; rp$units$b2$unit <- "bayes/G/J2"; rp$units$b2$job_id <- "J2"
   rp$units$b2$curve_ids <- c("5", "6"); rp$units$b2$plates <- c("pe", "pf"); rp$units$b2$tables$plate_params$plate <- c("pe", "pf")
