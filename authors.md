@@ -7,7 +7,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/immunoplex/curveRpatterns/blob/v0.4.0/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/immunoplex/curveRpatterns/blob/main/DESCRIPTION)
 
 Zens M (2026). *curveRpatterns: Fit-Pattern Findings for Immunoassay
 Calibration Curves*. R package version 0.4.0,

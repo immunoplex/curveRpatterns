@@ -29,9 +29,16 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/immunoplex/curveRpatterns/blob/v0.4.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/immunoplex/curveRpatterns/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="curverpatterns-development-version">curveRpatterns (development version)<a class="anchor" aria-label="anchor" href="#curverpatterns-development-version"></a></h2>
+<ul><li>
+<strong>The settings that make a stored evaluation out of date are curated, in two published lists.</strong> <code>FD_SETTINGS_EVAL</code> holds the settings the checks read (<code>is_log_response</code>, <code>is_log_independent</code>, <code>apply_prozone</code>, <code>noise_model</code>, <code>low_end_sides</code>): a change alters what the stored evaluation says. <code>FD_SETTINGS_FIT</code> holds the settings that shape a fit (model forms, sampler, hook and low-end handling, scale and posterior options): the checks never read them, so a change matters once the fits are recomputed, and a fit older than the latest of them was made under other settings. Settings of other analyses (dilutional linearity, bead count, decision cutoffs, precision weights) and of the compute infrastructure are in neither list. <code><a href="../reference/fit_diag_stamps.html">fit_diag_stamps()</a></code> now stamps the two groups separately: <code>settings_*</code> is the evaluation group (what a stored run records) and the new <code>fit_settings_latest_at</code> and <code>fit_settings_row_count</code> are the fit group. The lists are published with the card library (<code>thresholds_json$settings$evaluation</code> and <code>$fit</code>), so a reader compares stamps without a copy of the lists. The report still prints the provenance of every listed setting.</li>
+<li>
+<strong>Rule version <code>cards-1.1</code></strong> (was <code>cards-1.0</code>): the library now carries the two lists, and a published library never changes under its version. Evaluations stored under <code>cards-1.0</code> read as out of date until their experiment is evaluated again. The cards, detectors and thresholds are unchanged.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0" id="curverpatterns-040">curveRpatterns 0.4.0<a class="anchor" aria-label="anchor" href="#curverpatterns-040"></a></h2>
 <ul><li>
