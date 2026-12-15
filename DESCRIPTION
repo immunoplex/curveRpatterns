@@ -1,6 +1,6 @@
 Package: curveRpatterns
 Title: Fit-Pattern Findings for Immunoassay Calibration Curves
-Version: 0.4.0
+Version: 0.5.0
 Authors@R: person("Michael Scot", "Zens", email = "michael.s.zens@dartmouth.edu", role = c("aut", "cre"))
 Description: Reads the stored fits of an immunoassay experiment from the
     curveRcore calibration tables, works out the findings of each fit unit
