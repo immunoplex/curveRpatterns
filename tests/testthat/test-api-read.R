@@ -122,8 +122,14 @@ test_that("the stamps count the rows of the experiment's curves and nothing else
   skip_if_no_pg()
   db <- pg_snapshot_db("stamps"); con <- pg_con(db)
   expect_equal(pg_psql(db, sql = setup_sql())$status, 0L)
+  # a fit-shaping setting of the experiment, and one that belongs to no group (a linearity setting)
+  expect_equal(pg_psql(db, sql = paste(
+    "INSERT INTO madi_results.calib_settings (project_id, study_accession, experiment_accession, feature, antigen, param_name, param_data_type, updated_at)",
+    sprintf("VALUES (16, 'S', 'E', '__none__', '__none__', 'adapt_delta', 'numeric', %s),", ts(90000)),
+    sprintf("(16, 'S', 'E', '__none__', '__none__', 'bead_count', 'integer', %s);", ts(95000))))$status, 0L)
   s <- fit_diag_stamps(con, 16L, "S", "E")
-  expect_named(s, c("stamps", "fits_latest_at", "fits_row_count", "settings_latest_at", "settings_row_count"))
+  expect_named(s, c("stamps", "fits_latest_at", "fits_row_count", "settings_latest_at", "settings_row_count",
+                    "fit_settings_latest_at", "fit_settings_row_count"))
   expect_identical(s$stamps$table, c("calib_fit", "calib_standards", "calib_samples"))
   expect_equal(s$stamps$row_count, c(2, 2, 0))                    # the other experiment's fit is not counted
   expect_equal(s$stamps$n_jobs, c(1, 1, 0))
@@ -134,6 +140,9 @@ test_that("the stamps count the rows of the experiment's curves and nothing else
   # settings: the system row and the experiment row; the other experiment's row is not counted
   expect_equal(s$settings_row_count, 2)
   expect_equal(s$settings_latest_at, at(82800))
+  # a fit-shaping setting has its own stamp; a setting of neither group (bead_count) is in neither
+  expect_equal(s$fit_settings_row_count, 1)
+  expect_equal(s$fit_settings_latest_at, at(90000))
 })
 
 test_that("a refit, a removed row, a settings change and a settings deletion each change a stamp and the hash", {

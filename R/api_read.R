@@ -55,7 +55,9 @@ fit_diag_settings <- function(con, project, study, experiment) {
 #' @param project,study,experiment The project id, study accession and experiment accession.
 #' @return A list: `stamps` (one row per table: `table`, `row_count`, `latest_at`, `n_jobs`),
 #'   `fits_latest_at` (the latest of the three), `fits_row_count` (the sum of the three),
-#'   `settings_latest_at` and `settings_row_count`. A table with no rows has `NA` for its time.
+#'   `settings_latest_at` and `settings_row_count` (the settings the checks read, `FD_SETTINGS_EVAL`), and
+#'   `fit_settings_latest_at` and `fit_settings_row_count` (the settings that shape a fit, `FD_SETTINGS_FIT`: a fit
+#'   older than the latest of them was made under other settings). A table with no rows has `NA` for its time.
 #'   An unreadable table stops with an error.
 #' @seealso [fit_diag_input_hash()], [fit_diag_settings()]
 #' @export
@@ -74,20 +76,28 @@ fit_diag_stamps <- function(con, project, study, experiment) {
   })
   stamps <- do.call(rbind, rows)
   # The settings rows that can apply to this experiment: system-wide, the project, the study and
-  # the experiment (feature and antigen rows of the experiment included), for the parameters used.
-  ph <- paste0("$", 3L + seq_along(FD_SETTINGS), collapse = ", ")
-  st <- .stamp_q(con, sprintf(
-    "SELECT count(*)::bigint AS row_count, max(updated_at) AS latest_at
-       FROM %s
-      WHERE project_id IN (-1, $1) AND study_accession IN ('__none__', $2)
-        AND experiment_accession IN ('__none__', $3) AND param_name IN (%s)",
-    .tbl("calib_settings"), ph), c(par, as.list(FD_SETTINGS)))
+  # the experiment (feature and antigen rows of the experiment included). Two stamps: the settings the
+  # checks read (what the stored evaluation depends on) and the settings that shape a fit (what the
+  # stored fits depend on); a setting of neither group is not stamped.
+  set_stamp <- function(params) {
+    ph <- paste0("$", 3L + seq_along(params), collapse = ", ")
+    .stamp_q(con, sprintf(
+      "SELECT count(*)::bigint AS row_count, max(updated_at) AS latest_at
+         FROM %s
+        WHERE project_id IN (-1, $1) AND study_accession IN ('__none__', $2)
+          AND experiment_accession IN ('__none__', $3) AND param_name IN (%s)",
+      .tbl("calib_settings"), ph), c(par, as.list(params)))
+  }
+  st <- set_stamp(FD_SETTINGS_EVAL)
+  sf <- set_stamp(FD_SETTINGS_FIT)
   lat <- stamps$latest_at[!is.na(stamps$latest_at)]
   list(stamps = stamps,
        fits_latest_at = if (length(lat)) max(lat) else as.POSIXct(NA, tz = "UTC"),
        fits_row_count = sum(stamps$row_count),
        settings_latest_at = as.POSIXct(st$latest_at, tz = "UTC"),
-       settings_row_count = as.numeric(st$row_count))
+       settings_row_count = as.numeric(st$row_count),
+       fit_settings_latest_at = as.POSIXct(sf$latest_at, tz = "UTC"),
+       fit_settings_row_count = as.numeric(sf$row_count))
 }
 
 #' The rule information of this installation
