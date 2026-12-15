@@ -60,9 +60,14 @@ group, method and fit job, the fit unit: the part shared by the curves
 fitted together, stored once; a curve finds its row by its own
 `fit_job_id`), `pattern`, `finding` and `action` (the columns of the
 tables, without `run_id`). Every table but `group` is keyed by
-`curve_id` and `method`. Stops with an error if the report has no fit
-units: an experiment without fits is a failed evaluation, not an
-evaluation with no findings.
+`curve_id` and `method`. Stops with an error of class `fit_diag_no_fits`
+if the report has no fit units: an experiment without fits has nothing
+to evaluate, and nothing is stored for it. A caller that expects this
+(the worker) catches the class and treats the experiment as skipped, not
+failed; any other error is a real failure. Which curves have no fit is
+answered by
+[`fit_diag_curve_status()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_curve_status.md),
+not by a stored row.
 
 ## See also
 

@@ -41,7 +41,7 @@ text that is not the text of their rules)."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Publish the card library of this installation</h1>
-      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRpatterns/blob/v0.3.0/R/api_write.R" class="external-link"><code>R/api_write.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRpatterns/blob/main/R/api_write.R" class="external-link"><code>R/api_write.R</code></a></small>
       <div class="d-none name"><code>fit_diag_publish_rules.Rd</code></div>
     </div>
 
@@ -76,6 +76,13 @@ text that is not the text of their rules).</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>This function begins no transaction: the three tables are written on the connection the
 caller controls, so a caller that wants all-or-nothing calls it inside its transaction.</p>
+<p><strong>Two workers on an empty library.</strong> When the library is not there yet, the first publication
+takes a database-wide advisory lock (released when the transaction ends) and looks again, so
+two workers that both find it missing do not both insert it: the second waits for the first to
+commit and then finds <code>"unchanged"</code>. Once the library exists the lock is never taken, so
+normal runs do not wait for each other. Call it inside a transaction, as the lock is released
+at once outside one, and use the default READ COMMITTED isolation, so the second look sees the
+first writer's commit.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

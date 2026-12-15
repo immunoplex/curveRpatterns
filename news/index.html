@@ -29,9 +29,18 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/immunoplex/curveRpatterns/blob/v0.3.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/immunoplex/curveRpatterns/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="curverpatterns-development-version">curveRpatterns (development version)<a class="anchor" aria-label="anchor" href="#curverpatterns-development-version"></a></h2>
+<ul><li>
+<strong>Fix: two workers writing the first run no longer collide.</strong> <code><a href="../reference/fit_diag_publish_rules.html">fit_diag_publish_rules()</a></code> checked whether the card library was there and then inserted it, so two workers that both found it missing, on a database with no library yet, both inserted; the second failed on the primary key of <code>calib_diag_rules</code> and its experiment was recorded as failed. Now the first publication takes a database-wide advisory lock, looks again, and the second worker finds the library <code>"unchanged"</code>. Once the library exists no lock is taken. Seen once in production, when two compute tiers ran their first patterns jobs at the same moment.</li>
+<li>
+<strong>An experiment without fits is skipped, not failed.</strong> <code><a href="../reference/fit_diag_tables.html">fit_diag_tables()</a></code> now stops with an error of class <code>fit_diag_no_fits</code> (same message) when the report has no fit units, so a caller can tell “nothing to evaluate” from a real failure. Nothing is stored for such an experiment: no run header, no placeholder rows. The worker catches the class and skips the experiment.</li>
+<li>
+<strong>New <code>fit_diag_curve_status(con, curve_ids)</code></strong> reads, for each curve and method, <code>available</code> (the current run has its row), <code>not_evaluated</code> (it has a fit but no row yet) or <code>no_fit</code> (no fit by that method). A missing fit is a state the caller reads from <code>curve_lookup</code> and <code>calib_fit</code>, never a stored row, so the basis stays one row per <code>curve_id</code> and method and nothing goes stale when the fit arrives. It writes nothing and does not judge staleness (the stamps do). A fit that failed leaves no <code>calib_fit</code> row, so it reads as <code>no_fit</code>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="curverpatterns-030">curveRpatterns 0.3.0<a class="anchor" aria-label="anchor" href="#curverpatterns-030"></a></h2>
 <p><strong>The shared part of a fit group is stored once</strong> (curveRcore 0.17.1, schema 0.11.1; a reviewed exception to the per-curve key, see its NEWS). Measured on six experiments of two production projects, copying the group part onto every member curve made one run about 340 MB; stored once it is about 55 MB.</p>

@@ -87,6 +87,9 @@ these writes to the database.
   : The rule information of this installation
 - [`fit_diag_input_hash()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_input_hash.md)
   : The input hash of an evaluation
+- [`fit_diag_curve_status()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_curve_status.md)
+  : Which curves have a stored diagnostic, which could have one, and
+  which have no fit
 
 ## The report
 

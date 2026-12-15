@@ -32,6 +32,16 @@ This function begins no transaction: the three tables are written on the
 connection the caller controls, so a caller that wants all-or-nothing
 calls it inside its transaction.
 
+**Two workers on an empty library.** When the library is not there yet,
+the first publication takes a database-wide advisory lock (released when
+the transaction ends) and looks again, so two workers that both find it
+missing do not both insert it: the second waits for the first to commit
+and then finds `"unchanged"`. Once the library exists the lock is never
+taken, so normal runs do not wait for each other. Call it inside a
+transaction, as the lock is released at once outside one, and use the
+default READ COMMITTED isolation, so the second look sees the first
+writer's commit.
+
 ## See also
 
 [`fit_diag_rule_info()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_rule_info.md)
