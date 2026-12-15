@@ -8,7 +8,10 @@ already published with the same content, nothing is written; if it is
 published with different content, it stops with an error, because an
 edit of a card or a threshold must come with a new rule version
 (otherwise stored evaluations would be shown with text that is not the
-text of their rules).
+text of their rules). The version of the package that published the rows
+(`engine_version`) is not part of that comparison: a newer release of
+the package with the same rules finds the library `"unchanged"`, and the
+stored `engine_version` stays that of the first publication.
 
 ## Usage
 

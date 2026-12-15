@@ -1,5 +1,18 @@
 # Changelog
 
+## curveRpatterns (development version)
+
+- **Fix: a new release of the package no longer makes the published card
+  library look edited.** The comparison in
+  [`fit_diag_publish_rules()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_publish_rules.md)
+  included `engine_version` (the version of the package that published
+  the rows), so the first release after 0.3.0 stopped every evaluation
+  with “already published with different content” although no card,
+  threshold or topic had changed. `engine_version` is now left out of
+  the comparison; a changed rule still needs a new `rule_version`. Found
+  on the first patterns run after 0.3.1: all six experiments failed with
+  this error.
+
 ## curveRpatterns 0.3.1
 
 - **Fix: two workers writing the first run no longer collide.**

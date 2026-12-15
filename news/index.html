@@ -29,9 +29,14 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/immunoplex/curveRpatterns/blob/v0.3.1/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/immunoplex/curveRpatterns/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="curverpatterns-development-version">curveRpatterns (development version)<a class="anchor" aria-label="anchor" href="#curverpatterns-development-version"></a></h2>
+<ul><li>
+<strong>Fix: a new release of the package no longer makes the published card library look edited.</strong> The comparison in <code><a href="../reference/fit_diag_publish_rules.html">fit_diag_publish_rules()</a></code> included <code>engine_version</code> (the version of the package that published the rows), so the first release after 0.3.0 stopped every evaluation with “already published with different content” although no card, threshold or topic had changed. <code>engine_version</code> is now left out of the comparison; a changed rule still needs a new <code>rule_version</code>. Found on the first patterns run after 0.3.1: all six experiments failed with this error.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.1" id="curverpatterns-031">curveRpatterns 0.3.1<a class="anchor" aria-label="anchor" href="#curverpatterns-031"></a></h2>
 <ul><li>

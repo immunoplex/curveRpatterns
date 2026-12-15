@@ -5,13 +5,19 @@ evaluation can be shown with the text of the rules that made it. It is idempoten
 rule version is already published with the same content, nothing is written; if it is
 published with different content, it stops with an error, because an edit of a card or a
 threshold must come with a new rule version (otherwise stored evaluations would be shown with
-text that is not the text of their rules)."><meta property="og:description" content="Writes the card library (the rules with every threshold, the finding map and the pattern
+text that is not the text of their rules). The version of the package that published the rows
+(engine_version) is not part of that comparison: a newer release of the package with the same
+rules finds the library &quot;unchanged&quot;, and the stored engine_version stays that of the first
+publication."><meta property="og:description" content="Writes the card library (the rules with every threshold, the finding map and the pattern
 keys; the 19 cards; the help topics) under the installed rule version, so that a stored
 evaluation can be shown with the text of the rules that made it. It is idempotent: if the
 rule version is already published with the same content, nothing is written; if it is
 published with different content, it stops with an error, because an edit of a card or a
 threshold must come with a new rule version (otherwise stored evaluations would be shown with
-text that is not the text of their rules)."></head><body>
+text that is not the text of their rules). The version of the package that published the rows
+(engine_version) is not part of that comparison: a newer release of the package with the same
+rules finds the library &quot;unchanged&quot;, and the stored engine_version stays that of the first
+publication."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -41,7 +47,7 @@ text that is not the text of their rules)."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Publish the card library of this installation</h1>
-      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRpatterns/blob/v0.3.1/R/api_write.R" class="external-link"><code>R/api_write.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRpatterns/blob/main/R/api_write.R" class="external-link"><code>R/api_write.R</code></a></small>
       <div class="d-none name"><code>fit_diag_publish_rules.Rd</code></div>
     </div>
 
@@ -52,7 +58,10 @@ evaluation can be shown with the text of the rules that made it. It is <strong>i
 rule version is already published with the same content, nothing is written; if it is
 published with different content, it stops with an error, because an edit of a card or a
 threshold must come with a new rule version (otherwise stored evaluations would be shown with
-text that is not the text of their rules).</p>
+text that is not the text of their rules). The version of the package that published the rows
+(<code>engine_version</code>) is not part of that comparison: a newer release of the package with the same
+rules finds the library <code>"unchanged"</code>, and the stored <code>engine_version</code> stays that of the first
+publication.</p>
     </div>
 
     <div class="section level2">
