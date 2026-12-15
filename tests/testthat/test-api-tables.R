@@ -98,6 +98,9 @@ test_that("the run row carries the hash, the versions and the stamps", {
 test_that("a report that cannot be stored is refused, not stored as 'no findings'", {
   rp <- mini_report(); rp$units <- list()
   expect_error(fit_diag_tables(rp, meta_a()), "no fit units")
+  expect_error(fit_diag_tables(rp, meta_a()), class = "fit_diag_no_fits")     # the worker tells this one from a real failure
+  e <- tryCatch(fit_diag_tables(mini_report(), list(project_id = 1L)), error = function(e) e)
+  expect_false(inherits(e, "fit_diag_no_fits"))                                # other refusals keep the plain error class
   expect_error(fit_diag_tables(mini_report(), list(project_id = 1L)), "lacks")
   rp <- mini_report(); rp$units$f2 <- rp$units$b                          # a curve in two units of one method
   expect_error(fit_diag_tables(rp, meta_a()), "two fit units")

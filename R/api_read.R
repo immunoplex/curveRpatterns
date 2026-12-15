@@ -158,3 +158,53 @@ fit_diag_input_hash <- function(stamps, settings, rules = fit_diag_rule_info()) 
 #' @export
 fit_diag_report <- function(d, scope = list(), patterns = TRUE, all_curves = FALSE)
   fit_diag_build(d, scope = scope, patterns = patterns, all_curves = all_curves)
+
+#' Which curves have a stored diagnostic, which could have one, and which have no fit
+#'
+#' For each `curve_id` and each method (`bayesian`, `frequentist`) the state of its stored
+#' diagnostic: **`available`** (the experiment's current run has a row for it), **`not_evaluated`**
+#' (the curve has a fit by that method but no row in a current run: the patterns job has not run
+#' for it yet) or **`no_fit`** (the curve has no fit by that method). A missing fit is therefore
+#' a state the caller reads, never a stored placeholder row: the basis stays one row per
+#' `curve_id` and method, and a row that said "no fit" would go stale the moment the fit arrived.
+#'
+#' The function reads `curve_lookup`, `calib_fit`, `calib_diag_curve` and `calib_diag_run` and
+#' writes nothing. It does not judge whether an `available` row is still up to date with the
+#' fits; that is what the stamps of [fit_diag_stamps()] and the input hash are for. A fit that
+#' failed leaves no `calib_fit` row, so it reads as `no_fit`, the same as a curve never fitted.
+#'
+#' @param con A DBI connection to PostgreSQL.
+#' @param curve_ids The `curve_id`s to look up (whole numbers). Stops with an error if one is not in
+#'   `curve_lookup`.
+#' @return A data frame with `curve_id`, `method` and `status`: two rows per curve, one per method,
+#'   in `curve_id`, `method` order; zero rows for no ids.
+#' @seealso [fit_diag_tables()], [fit_diag_current_run()]
+#' @export
+fit_diag_curve_status <- function(con, curve_ids) {
+  ids <- unique(as.numeric(curve_ids))
+  if (anyNA(ids) || any(!is.finite(ids)) || any(ids != round(ids)))
+    stop("fit_diag_curve_status: curve_ids must be whole numbers", call. = FALSE)
+  if (!length(ids)) return(data.frame(curve_id = numeric(), method = character(), status = character(), stringsAsFactors = FALSE))
+  lst <- paste(sprintf("%.0f", ids), collapse = ",")     # integers checked above, as in the worker's own lists
+  known <- DBI::dbGetQuery(con, sprintf("SELECT curve_id FROM %s WHERE curve_id IN (%s)", .tbl("curve_lookup"), lst))$curve_id
+  if (length(unknown <- setdiff(ids, as.numeric(known))))
+    stop("fit_diag_curve_status: not in curve_lookup: ", paste(utils::head(unknown, 10), collapse = ", "),
+         if (length(unknown) > 10) ", ..." else "", call. = FALSE)
+  r <- DBI::dbGetQuery(con, sprintf(
+    "SELECT l.curve_id::float8 AS curve_id, m.method,
+            CASE WHEN d.curve_id IS NOT NULL THEN 'available'
+                 WHEN f.curve_id IS NOT NULL THEN 'not_evaluated'
+                 ELSE 'no_fit' END AS status
+       FROM %s l
+       CROSS JOIN (VALUES ('bayesian'), ('frequentist')) AS m(method)
+       LEFT JOIN (SELECT DISTINCT curve_id, method FROM %s WHERE curve_id IN (%s)) f
+              ON f.curve_id = l.curve_id AND f.method = m.method
+       LEFT JOIN (SELECT DISTINCT c.curve_id, c.method FROM %s c JOIN %s r USING (run_id)
+                   WHERE r.is_current AND r.status = 'ok' AND c.curve_id IN (%s)) d
+              ON d.curve_id = l.curve_id AND d.method = m.method
+      WHERE l.curve_id IN (%s)
+      ORDER BY l.curve_id, m.method",
+    .tbl("curve_lookup"), .tbl("calib_fit"), lst, .tbl("calib_diag_curve"), .tbl("calib_diag_run"), lst, lst))
+  r$curve_id <- as.numeric(r$curve_id); r$method <- as.character(r$method); r$status <- as.character(r$status)
+  r
+}

@@ -127,6 +127,85 @@ test_that("publishing the card library is idempotent, and a changed card under t
   expect_error(fit_diag_publish_rules(con), "different content")
 })
 
+# Two workers that both find the card library missing. Before the fix the second one inserted it too
+# and failed on the primary key of calib_diag_rules. The second worker is a separate R process, so that
+# it can wait on the database while this process holds the first writer's transaction open.
+test_that("two workers publishing the card library at once: the second waits and finds it unchanged", {
+  db <- wdb("race"); a <- pg_con(db)
+  skip_if_not(nzchar(Sys.which("Rscript")) || file.exists(file.path(R.home("bin"), "Rscript")), "Rscript not found")
+  rscript <- file.path(R.home("bin"), "Rscript")
+  tmp <- withr::local_tempdir(); ready <- file.path(tmp, "ready"); out <- file.path(tmp, "out")
+  script <- file.path(tmp, "worker_b.R")
+  writeLines(c(
+    "args <- commandArgs(TRUE); db <- args[1]; ready <- args[2]; out <- args[3]; pkg <- args[4]",
+    "if (nzchar(pkg) && requireNamespace('pkgload', quietly = TRUE)) pkgload::load_all(pkg, quiet = TRUE) else library(curveRpatterns)",
+    "con <- DBI::dbConnect(RPostgres::Postgres(), dbname = db)",
+    "DBI::dbBegin(con); writeLines('ready', ready)",
+    "res <- tryCatch({ r <- fit_diag_publish_rules(con); DBI::dbCommit(con); r }, error = function(e) paste('error:', conditionMessage(e)))",
+    "writeLines(res, out)"), script)
+  pkg <- normalizePath(testthat::test_path("..", ".."), mustWork = FALSE)
+  pkg <- if (file.exists(file.path(pkg, "DESCRIPTION")) && file.exists(file.path(pkg, "R", "api_write.R"))) pkg else ""
+
+  DBI::dbBegin(a)
+  expect_equal(fit_diag_publish_rules(a), "published")        # worker A holds its transaction open
+  system2(rscript, c("--vanilla", shQuote(script), db, shQuote(ready), shQuote(out), shQuote(pkg)),
+          stdout = FALSE, stderr = FALSE, wait = FALSE)       # worker B starts and publishes
+  for (i in 1:120) { if (file.exists(ready)) break; Sys.sleep(0.5) }
+  expect_true(file.exists(ready))
+  Sys.sleep(2)
+  expect_false(file.exists(out))                              # B is waiting for A, not finished
+  DBI::dbCommit(a)                                            # A commits
+  for (i in 1:120) { if (file.exists(out)) break; Sys.sleep(0.5) }
+  expect_true(file.exists(out))
+  expect_equal(readLines(out), "unchanged")                   # B found the library; no duplicate key
+  expect_equal(n_rows(a, "calib_diag_rules"), 1L)
+  expect_equal(n_rows(a, "calib_diag_card"), 19L)
+})
+
+test_that("once the card library is published, publishing takes no lock, so workers do not wait for each other", {
+  db <- wdb("nolock"); a <- pg_con(db); b <- pg_con(db)
+  DBI::dbBegin(a); fit_diag_publish_rules(a); DBI::dbCommit(a)
+  DBI::dbBegin(a); expect_equal(fit_diag_publish_rules(a), "unchanged")    # a's transaction stays open
+  DBI::dbBegin(b)
+  free <- q1(b, "SELECT pg_try_advisory_xact_lock(hashtextextended($1, 0)) AS ok", .rules_lock_key())$ok
+  expect_true(free)
+  DBI::dbRollback(b); DBI::dbRollback(a)
+})
+
+test_that("fit_diag_curve_status reads available, not_evaluated and no_fit per curve and method, and writes nothing", {
+  db <- wdb("status"); con <- pg_con(db)
+  expect_equal(pg_psql(db, sql = paste(
+    "INSERT INTO madi_results.curve_lookup (curve_id, project_id, study_accession, experiment_accession, plateid, plate, nominal_sample_dilution, feature, antigen)",
+    "OVERRIDING SYSTEM VALUE VALUES (3, 16, 'S', 'E', 'pc', 'pc', '1', 'IgG', 'A');",
+    "INSERT INTO madi_results.calib_fit (curve_id, method, model_name) VALUES",
+    "(1, 'bayesian', 'logistic4'), (1, 'frequentist', 'logistic4'), (2, 'bayesian', 'logistic4'), (2, 'frequentist', 'logistic4');"))$status, 0L)
+  st <- function() fit_diag_curve_status(con, c(3, 1, 2))
+  key <- function(x) setNames(x$status, paste(x$curve_id, x$method))
+  n0 <- n_rows(con, "calib_diag_run")
+
+  r <- st()
+  expect_named(r, c("curve_id", "method", "status")); expect_equal(nrow(r), 6L)        # two rows per curve: the diagnostic grain
+  expect_equal(r$curve_id, c(1, 1, 2, 2, 3, 3)); expect_equal(r$method, rep(c("bayesian", "frequentist"), 3))
+  expect_equal(unname(key(r)), c(rep("not_evaluated", 4), "no_fit", "no_fit"))         # curve 3 has no fit by either method
+
+  DBI::dbBegin(con)
+  id <- fit_diag_insert_run(con, new_tables())                                         # written, not current
+  expect_equal(unname(key(st())), c(rep("not_evaluated", 4), "no_fit", "no_fit"))      # a run that is not current does not count
+  fit_diag_promote_run(con, id)
+  DBI::dbCommit(con)
+  expect_equal(unname(key(st())), c(rep("available", 4), "no_fit", "no_fit"))
+  expect_equal(n_rows(con, "calib_diag_run"), n0 + 1L)                                 # reading added no row
+  expect_equal(n_rows(con, "calib_diag_curve", "curve_id = 3"), 0L)                    # and no placeholder for the curve without a fit
+
+  DBI::dbExecute(con, "DELETE FROM madi_results.calib_fit WHERE curve_id = 2 AND method = 'frequentist'")
+  expect_equal(key(st())[["2 frequentist"]], "available")                              # the stored row is still there; staleness is the stamps' job
+
+  expect_equal(nrow(fit_diag_curve_status(con, numeric())), 0L)
+  expect_error(fit_diag_curve_status(con, c(1, 99)), "not in curve_lookup: 99")
+  expect_error(fit_diag_curve_status(con, c(1.5)), "whole numbers")
+  expect_error(fit_diag_curve_status(con, NA_real_), "whole numbers")
+})
+
 test_that("the worker sequence: skip an identical input, run again after a refit", {
   db <- wdb("seq"); con <- pg_con(db)
   step <- function(h, force = FALSE) {      # what the worker does, in the order of the design note

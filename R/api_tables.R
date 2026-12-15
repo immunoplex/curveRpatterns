@@ -75,8 +75,10 @@
 #' @return A list of data frames: `run` (one row, the columns of `calib_diag_run` that the writer
 #'   fills in), `curve`, `group` (one row per multiplate group, method and fit job, the fit unit: the
 #'   part shared by the curves fitted together, stored once; a curve finds its row by its own `fit_job_id`), `pattern`, `finding` and `action` (the columns of the
-#'   tables, without `run_id`). Every table but `group` is keyed by `curve_id` and `method`. Stops with an error if the report has no fit units: an experiment without fits is
-#'   a failed evaluation, not an evaluation with no findings.
+#'   tables, without `run_id`). Every table but `group` is keyed by `curve_id` and `method`. Stops with an error of class `fit_diag_no_fits` if the report has no fit units: an experiment
+#'   without fits has nothing to evaluate, and nothing is stored for it. A caller that expects
+#'   this (the worker) catches the class and treats the experiment as skipped, not failed; any other error is a real failure.
+#'   Which curves have no fit is answered by [fit_diag_curve_status()], not by a stored row.
 #' @seealso [fit_diag_report()], [fit_diag_input_hash()]
 #' @export
 fit_diag_tables <- function(report, run_meta) {
@@ -84,7 +86,9 @@ fit_diag_tables <- function(report, run_meta) {
   miss <- setdiff(need, names(run_meta))
   if (length(miss)) stop("fit_diag_tables: run_meta lacks ", paste(miss, collapse = ", "), call. = FALSE)
   units <- report$units
-  if (!length(units)) stop("fit_diag_tables: the report has no fit units (no fits to evaluate)", call. = FALSE)
+  if (!length(units))
+    stop(structure(class = c("fit_diag_no_fits", "error", "condition"),
+                   list(message = "fit_diag_tables: the report has no fit units (no fits to evaluate)", call = NULL)))
 
   # ---- curve: one row per curve and method ---------------------------------------------------
   curve <- do.call(rbind, lapply(units, function(u) {
