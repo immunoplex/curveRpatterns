@@ -46,15 +46,24 @@ FD_WEAK_THRESH <- list(
   ELISA      = list(very_weak = 3, weak = 5,  above_info = 0.10, above_warn = NA,   headroom = Inf)
 )
 
-# Settings that change what a fit means (and so whether two fits are comparable).
-FD_SETTINGS <- c("is_log_response", "is_log_independent", "model_form_list", "apply_prozone",
-                 "blank_option", "adapt_delta", "bayes_chains", "bayes_warmup", "bayes_sampling",
-                 "bayes_single_plate", "pcov_threshold", "include_measurement_error",
-                 "noise_model", "hook_handling", "hook_mask_sd", "hook_mask_max_levels",
-                 "low_end_handling", "low_end_sd", "low_end_min_sd", "low_end_levels",
-                 "low_end_sides", "low_end_max_per_curve", "low_end_min_plates",
-                 "group_scale_rule", "group_scale_max_plates",
-                 "posterior_estimates", "posterior_zero_prob", "posterior_min_samples")
+# Settings the report lists, in two groups. Together they are what the evaluation reads and prints
+# (FD_SETTINGS); they are published with the card library, so a reader can compare without this package.
+#   FD_SETTINGS_EVAL  the checks READ these: a change alters what the stored evaluation says (the fit
+#                     scale the stored fits used, whether the low end is checked on both sides, ...).
+#                     A stored evaluation is out of date when one of them changes.
+#   FD_SETTINGS_FIT   these shape a FIT. The checks never read them; a change matters once the fits are
+#                     recomputed, and the stored fits then change. A fit that is older than one of these
+#                     settings was made under other settings: it needs a refit, not a new evaluation.
+# Not in either group: settings of other analyses (dilutional linearity, bead count, decision cutoffs,
+# precision weights) and of the compute infrastructure (cluster, node order). They do not change a fit.
+FD_SETTINGS_EVAL <- c("is_log_response", "is_log_independent", "apply_prozone", "noise_model", "low_end_sides")
+FD_SETTINGS_FIT <- c("model_form_list", "blank_option", "adapt_delta", "bayes_chains", "bayes_warmup",
+                     "bayes_sampling", "bayes_single_plate", "pcov_threshold", "include_measurement_error",
+                     "hook_handling", "hook_mask_sd", "hook_mask_max_levels",
+                     "low_end_handling", "low_end_sd", "low_end_min_sd", "low_end_levels",
+                     "low_end_max_per_curve", "low_end_min_plates", "group_scale_rule", "group_scale_max_plates",
+                     "posterior_estimates", "posterior_zero_prob", "posterior_min_samples")
+FD_SETTINGS <- c(FD_SETTINGS_EVAL, FD_SETTINGS_FIT)
 
 # A job fits several groups (antigen x feature) into one calib_run row. From
 # i-spi-compute 1.4.1, params.groups holds one record per group: curve_ids plus
@@ -93,7 +102,7 @@ FD_PATTERN_KEYS <- c(P1 = "plate_headroom_x", P2 = "plate_headroom_x", P3 = "pla
                      L5 = "lowest_over_blank_x", L6 = "lowest_standard", L7 = "blank_wells",
                      L8 = "robust_z", L10 = "signal_range_log10")
 
-PATTERN_RULE_VERSION <- "cards-1.0"
+PATTERN_RULE_VERSION <- "cards-1.1"
 
 # Rule version of the cards and detectors (recorded with every evaluation).
 pattern_rule_version <- function() PATTERN_RULE_VERSION

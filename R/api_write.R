@@ -95,7 +95,8 @@ fit_diag_current_run <- function(con, project, study, experiment) {
   info <- fit_diag_rule_info()
   cards <- pattern_cards()
   th <- list(pattern = lapply(PATTERN_THRESH, function(t) t[c("value", "source", "label", "desc", "status")]),
-             report = FD_THRESH, weak_standard = FD_WEAK_THRESH)
+             report = FD_THRESH, weak_standard = FD_WEAK_THRESH,
+             settings = list(evaluation = as.list(FD_SETTINGS_EVAL), fit = as.list(FD_SETTINGS_FIT)))
   fmap <- finding_card_map()
   fmap <- lapply(seq_len(nrow(fmap)), function(i)
     list(finding = fmap$finding[i], cards = as.character(fmap$cards[[i]]), reason = fmap$reason[i],

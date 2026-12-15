@@ -121,6 +121,9 @@ test_that("publishing the card library is idempotent, and a changed card under t
   expect_equal(n_rows(con, "calib_diag_rules"), 1L)
   expect_equal(n_rows(con, "calib_diag_card"), 19L)
   expect_gt(n_rows(con, "calib_diag_topic"), 0L)
+  # the library carries the two settings lists, so a reader can compare without this package
+  th <- jsonlite::fromJSON(q1(con, "SELECT thresholds_json::text AS j FROM madi_results.calib_diag_rules")$j, simplifyVector = TRUE)
+  expect_setequal(th$settings$evaluation, FD_SETTINGS_EVAL); expect_setequal(th$settings$fit, FD_SETTINGS_FIT)
   expect_equal(fit_diag_publish_rules(con), "unchanged")
   expect_equal(n_rows(con, "calib_diag_card"), 19L)
   DBI::dbExecute(con, "UPDATE madi_results.calib_diag_card SET title = title || ' (edited)' WHERE card_id = (SELECT min(card_id) FROM madi_results.calib_diag_card)")
