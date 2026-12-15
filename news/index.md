@@ -1,6 +1,6 @@
 # Changelog
 
-## curveRpatterns (development version)
+## curveRpatterns 0.5.0
 
 - **The settings that make a stored evaluation out of date are curated,
   in two published lists.** `FD_SETTINGS_EVAL` holds the settings the

@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">curveRpatterns</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,7 +50,7 @@
 </h1></div>
 <p>Fit-pattern findings for immunoassay calibration curves.</p>
 <p><code>curveRpatterns</code> reads the stored fits of one experiment from the <code>curveRcore</code> calibration tables, works out the findings of each fit unit, and recognises the 19 documented fit-failure patterns (P1 to P9 for the upper end, L1 to L10 for the lower end), each with an evidence card. It holds the rules, the thresholds and the versions, so that the compute worker and the I-SPI application use the same ones.</p>
-<p><strong>Status: version 0.4.0</strong> (0.1.0 was the first release; 0.2.0 added the read, table and write functions; 0.3.0 stores the shared group part of a fit once; 0.3.1 fixes the first-run publication of the card library and skips experiments without fits; 0.3.2 stops a new package release from making the published card library look edited; 0.4.0 stores the unit’s own pattern results in the group row). The package contains:</p>
+<p><strong>Status: version 0.5.0</strong> (0.1.0 was the first release; 0.2.0 added the read, table and write functions; 0.3.0 stores the shared group part of a fit once; 0.3.1 fixes the first-run publication of the card library and skips experiments without fits; 0.3.2 stops a new package release from making the published card library look edited; 0.4.0 stores the unit’s own pattern results in the group row; 0.5.0 publishes two curated settings lists with the card library, rule version cards-1.1). The package contains:</p>
 <ul>
 <li>the findings engine and the 19 pattern detectors (<code>R/engine.R</code>, <code>R/report.R</code>, <code>R/thresholds.R</code>) and the input fingerprint;</li>
 <li>the pattern cards (<code>inst/cards/</code>) with the generated pattern topics and the literature notes they cite (<code>inst/topics/</code>), built by <code><a href="reference/cards_docs_build.html">cards_docs_build()</a></code>;</li>
