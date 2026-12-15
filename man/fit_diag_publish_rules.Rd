@@ -19,7 +19,10 @@ evaluation can be shown with the text of the rules that made it. It is \strong{i
 rule version is already published with the same content, nothing is written; if it is
 published with different content, it stops with an error, because an edit of a card or a
 threshold must come with a new rule version (otherwise stored evaluations would be shown with
-text that is not the text of their rules).
+text that is not the text of their rules). The version of the package that published the rows
+(\code{engine_version}) is not part of that comparison: a newer release of the package with the same
+rules finds the library \code{"unchanged"}, and the stored \code{engine_version} stays that of the first
+publication.
 }
 \details{
 This function begins no transaction: the three tables are written on the connection the

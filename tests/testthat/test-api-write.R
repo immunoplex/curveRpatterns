@@ -130,6 +130,18 @@ test_that("publishing the card library is idempotent, and a changed card under t
 # Two workers that both find the card library missing. Before the fix the second one inserted it too
 # and failed on the primary key of calib_diag_rules. The second worker is a separate R process, so that
 # it can wait on the database while this process holds the first writer's transaction open.
+test_that("a new package release with the same rules finds the library unchanged; an edited rule still stops", {
+  db <- wdb("engver"); con <- pg_con(db)
+  DBI::dbBegin(con)
+  expect_equal(fit_diag_publish_rules(con), "published")
+  # the library was published by an older release of the package
+  DBI::dbExecute(con, "UPDATE madi_results.calib_diag_rules SET engine_version = '0.0.1'")
+  expect_equal(fit_diag_publish_rules(con), "unchanged")                      # was an error before this fix
+  expect_equal(q1(con, "SELECT engine_version FROM madi_results.calib_diag_rules")$engine_version, "0.0.1")   # not rewritten
+  DBI::dbExecute(con, "UPDATE madi_results.calib_diag_rules SET report_version = 'other'")
+  expect_error(fit_diag_publish_rules(con), "different content")             # a real difference is still refused
+})
+
 test_that("two workers publishing the card library at once: the second waits and finds it unchanged", {
   db <- wdb("race"); a <- pg_con(db)
   skip_if_not(nzchar(Sys.which("Rscript")) || file.exists(file.path(R.home("bin"), "Rscript")), "Rscript not found")
