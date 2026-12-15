@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRpatterns</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="curverpatterns-development-version">curveRpatterns (development version)<a class="anchor" aria-label="anchor" href="#curverpatterns-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.3.2" id="curverpatterns-032">curveRpatterns 0.3.2<a class="anchor" aria-label="anchor" href="#curverpatterns-032"></a></h2>
 <ul><li>
 <strong>Fix: a new release of the package no longer makes the published card library look edited.</strong> The comparison in <code><a href="../reference/fit_diag_publish_rules.html">fit_diag_publish_rules()</a></code> included <code>engine_version</code> (the version of the package that published the rows), so the first release after 0.3.0 stopped every evaluation with “already published with different content” although no card, threshold or topic had changed. <code>engine_version</code> is now left out of the comparison; a changed rule still needs a new <code>rule_version</code>. Found on the first patterns run after 0.3.1: all six experiments failed with this error.</li>
 </ul></div>

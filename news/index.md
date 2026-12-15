@@ -1,6 +1,6 @@
 # Changelog
 
-## curveRpatterns (development version)
+## curveRpatterns 0.3.2
 
 - **Fix: a new release of the package no longer makes the published card
   library look edited.** The comparison in
