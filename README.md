@@ -9,7 +9,7 @@ the lower end), each with an evidence card. It holds the rules, the thresholds
 and the versions, so that the compute worker and the I-SPI application use the
 same ones.
 
-**Status: version 0.3.1** (0.1.0 was the first release; 0.2.0 added the read, table and write functions; 0.3.0 stores the shared group part of a fit once; 0.3.1 fixes the first-run publication of the card library and skips experiments without fits). The package contains:
+**Status: version 0.3.2** (0.1.0 was the first release; 0.2.0 added the read, table and write functions; 0.3.0 stores the shared group part of a fit once; 0.3.1 fixes the first-run publication of the card library and skips experiments without fits; 0.3.2 stops a new package release from making the published card library look edited). The package contains:
 
 * the findings engine and the 19 pattern detectors (`R/engine.R`,
   `R/report.R`, `R/thresholds.R`) and the input fingerprint;
