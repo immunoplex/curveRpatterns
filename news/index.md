@@ -1,6 +1,6 @@
 # Changelog
 
-## curveRpatterns (development version)
+## curveRpatterns 0.4.0
 
 - **The unit’s own pattern results are stored in the group row.** Some
   patterns are judged for a fit unit as a whole (for example the share

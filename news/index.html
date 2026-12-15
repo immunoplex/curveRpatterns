@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRpatterns</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="curverpatterns-development-version">curveRpatterns (development version)<a class="anchor" aria-label="anchor" href="#curverpatterns-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.4.0" id="curverpatterns-040">curveRpatterns 0.4.0<a class="anchor" aria-label="anchor" href="#curverpatterns-040"></a></h2>
 <ul><li>
 <strong>The unit’s own pattern results are stored in the group row.</strong> Some patterns are judged for a fit unit as a whole (for example the share of its curves with a flagged low-end well). Until now those results reached the stored rows only as a copy on each member curve, so a reader that showed them per curve spread a unit-level verdict over curves that could not be assessed. <code>calib_diag_group.group_json</code> now has a <code>patterns</code> entry: for each pattern evaluated for the unit, its <code>level</code>, <code>reason</code>, <code>needs_missing</code>, <code>assess</code> and <code>evidence</code> (counts of curves detected, indicated, not detected and not assessed, and the detector’s own measures). A reader shows it once per group and shows each curve’s own verdict from <code>calib_diag_pattern</code>. No schema change, no new grain: the group row is still keyed by multiplate group, method and fit job. Groups written before this change have no <code>patterns</code> entry until their experiment is evaluated again.</li>
 </ul></div>
