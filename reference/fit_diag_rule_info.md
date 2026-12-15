@@ -24,7 +24,7 @@ str(fit_diag_rule_info())
 #> List of 5
 #>  $ rule_version   : chr "cards-1.0"
 #>  $ report_version : chr "fit-diagnostics-report/3.0"
-#>  $ engine_version : chr "0.3.0"
+#>  $ engine_version : chr "0.3.1"
 #>  $ thresholds_hash: chr "e6c3670d9fc7a0c03d6689f4e7723c83715ae887b26192fc1d14b426d4411a40"
-#>  $ hash           : chr "805df382337e1ff34b5a926369644c3e7decb06ec6e1770fc88bfb6a55d60f31"
+#>  $ hash           : chr "ebca91d96b315f8834703d63298ea03f799b7ac2a0b9667fcd89199c52b3a247"
 ```

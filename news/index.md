@@ -1,6 +1,6 @@
 # Changelog
 
-## curveRpatterns (development version)
+## curveRpatterns 0.3.1
 
 - **Fix: two workers writing the first run no longer collide.**
   [`fit_diag_publish_rules()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_publish_rules.md)

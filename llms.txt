@@ -9,9 +9,10 @@ for the upper end, L1 to L10 for the lower end), each with an evidence
 card. It holds the rules, the thresholds and the versions, so that the
 compute worker and the I-SPI application use the same ones.
 
-**Status: version 0.3.0** (0.1.0 was the first release; 0.2.0 added the
+**Status: version 0.3.1** (0.1.0 was the first release; 0.2.0 added the
 read, table and write functions; 0.3.0 stores the shared group part of a
-fit once). The package contains:
+fit once; 0.3.1 fixes the first-run publication of the card library and
+skips experiments without fits). The package contains:
 
 - the findings engine and the 19 pattern detectors (`R/engine.R`,
   `R/report.R`, `R/thresholds.R`) and the input fingerprint;
@@ -28,7 +29,11 @@ fit once). The package contains:
 - the API for the worker: read functions
   ([`fit_diag_stamps()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_stamps.md),
   [`fit_diag_input_hash()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_input_hash.md),
-  [`fit_diag_report()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_report.md)),
+  [`fit_diag_report()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_report.md),
+  and
+  [`fit_diag_curve_status()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_curve_status.md),
+  which says per curve and method whether a diagnostic is available, not
+  yet evaluated or has no fit),
   [`fit_diag_tables()`](https://immunoplex.github.io/curveRpatterns/reference/fit_diag_tables.md)
   (the rows, one per curve and method, and one per fit unit for the
   shared group part) and the writers

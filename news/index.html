@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRpatterns</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="curverpatterns-development-version">curveRpatterns (development version)<a class="anchor" aria-label="anchor" href="#curverpatterns-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.3.1" id="curverpatterns-031">curveRpatterns 0.3.1<a class="anchor" aria-label="anchor" href="#curverpatterns-031"></a></h2>
 <ul><li>
 <strong>Fix: two workers writing the first run no longer collide.</strong> <code><a href="../reference/fit_diag_publish_rules.html">fit_diag_publish_rules()</a></code> checked whether the card library was there and then inserted it, so two workers that both found it missing, on a database with no library yet, both inserted; the second failed on the primary key of <code>calib_diag_rules</code> and its experiment was recorded as failed. Now the first publication takes a database-wide advisory lock, looks again, and the second worker finds the library <code>"unchanged"</code>. Once the library exists no lock is taken. Seen once in production, when two compute tiers ran their first patterns jobs at the same moment.</li>
 <li>
