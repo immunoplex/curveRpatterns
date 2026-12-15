@@ -1,6 +1,8 @@
 # curveRpatterns (development version)
 
 * **Fix: two workers writing the first run no longer collide.** `fit_diag_publish_rules()` checked whether the card library was there and then inserted it, so two workers that both found it missing, on a database with no library yet, both inserted; the second failed on the primary key of `calib_diag_rules` and its experiment was recorded as failed. Now the first publication takes a database-wide advisory lock, looks again, and the second worker finds the library `"unchanged"`. Once the library exists no lock is taken. Seen once in production, when two compute tiers ran their first patterns jobs at the same moment.
+* **An experiment without fits is skipped, not failed.** `fit_diag_tables()` now stops with an error of class `fit_diag_no_fits` (same message) when the report has no fit units, so a caller can tell "nothing to evaluate" from a real failure. Nothing is stored for such an experiment: no run header, no placeholder rows. The worker catches the class and skips the experiment.
+* **New `fit_diag_curve_status(con, curve_ids)`** reads, for each curve and method, `available` (the current run has its row), `not_evaluated` (it has a fit but no row yet) or `no_fit` (no fit by that method). A missing fit is a state the caller reads from `curve_lookup` and `calib_fit`, never a stored row, so the basis stays one row per `curve_id` and method and nothing goes stale when the fit arrives. It writes nothing and does not judge staleness (the stamps do). A fit that failed leaves no `calib_fit` row, so it reads as `no_fit`.
 
 # curveRpatterns 0.3.0
 

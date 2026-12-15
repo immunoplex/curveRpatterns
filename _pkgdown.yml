@@ -26,6 +26,7 @@ reference:
   - fit_diag_stamps
   - fit_diag_rule_info
   - fit_diag_input_hash
+  - fit_diag_curve_status
 - title: The report
   desc: >
     Run the findings and the pattern engine on the fetched frames, and expand the report onto

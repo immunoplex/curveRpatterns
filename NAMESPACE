@@ -3,6 +3,7 @@
 export(cards_docs_build)
 export(check_fetch_schema)
 export(fit_diag_current_run)
+export(fit_diag_curve_status)
 export(fit_diag_fetch)
 export(fit_diag_input_hash)
 export(fit_diag_insert_run)

@@ -172,6 +172,40 @@ test_that("once the card library is published, publishing takes no lock, so work
   DBI::dbRollback(b); DBI::dbRollback(a)
 })
 
+test_that("fit_diag_curve_status reads available, not_evaluated and no_fit per curve and method, and writes nothing", {
+  db <- wdb("status"); con <- pg_con(db)
+  expect_equal(pg_psql(db, sql = paste(
+    "INSERT INTO madi_results.curve_lookup (curve_id, project_id, study_accession, experiment_accession, plateid, plate, nominal_sample_dilution, feature, antigen)",
+    "OVERRIDING SYSTEM VALUE VALUES (3, 16, 'S', 'E', 'pc', 'pc', '1', 'IgG', 'A');",
+    "INSERT INTO madi_results.calib_fit (curve_id, method, model_name) VALUES",
+    "(1, 'bayesian', 'logistic4'), (1, 'frequentist', 'logistic4'), (2, 'bayesian', 'logistic4'), (2, 'frequentist', 'logistic4');"))$status, 0L)
+  st <- function() fit_diag_curve_status(con, c(3, 1, 2))
+  key <- function(x) setNames(x$status, paste(x$curve_id, x$method))
+  n0 <- n_rows(con, "calib_diag_run")
+
+  r <- st()
+  expect_named(r, c("curve_id", "method", "status")); expect_equal(nrow(r), 6L)        # two rows per curve: the diagnostic grain
+  expect_equal(r$curve_id, c(1, 1, 2, 2, 3, 3)); expect_equal(r$method, rep(c("bayesian", "frequentist"), 3))
+  expect_equal(unname(key(r)), c(rep("not_evaluated", 4), "no_fit", "no_fit"))         # curve 3 has no fit by either method
+
+  DBI::dbBegin(con)
+  id <- fit_diag_insert_run(con, new_tables())                                         # written, not current
+  expect_equal(unname(key(st())), c(rep("not_evaluated", 4), "no_fit", "no_fit"))      # a run that is not current does not count
+  fit_diag_promote_run(con, id)
+  DBI::dbCommit(con)
+  expect_equal(unname(key(st())), c(rep("available", 4), "no_fit", "no_fit"))
+  expect_equal(n_rows(con, "calib_diag_run"), n0 + 1L)                                 # reading added no row
+  expect_equal(n_rows(con, "calib_diag_curve", "curve_id = 3"), 0L)                    # and no placeholder for the curve without a fit
+
+  DBI::dbExecute(con, "DELETE FROM madi_results.calib_fit WHERE curve_id = 2 AND method = 'frequentist'")
+  expect_equal(key(st())[["2 frequentist"]], "available")                              # the stored row is still there; staleness is the stamps' job
+
+  expect_equal(nrow(fit_diag_curve_status(con, numeric())), 0L)
+  expect_error(fit_diag_curve_status(con, c(1, 99)), "not in curve_lookup: 99")
+  expect_error(fit_diag_curve_status(con, c(1.5)), "whole numbers")
+  expect_error(fit_diag_curve_status(con, NA_real_), "whole numbers")
+})
+
 test_that("the worker sequence: skip an identical input, run again after a refit", {
   db <- wdb("seq"); con <- pg_con(db)
   step <- function(h, force = FALSE) {      # what the worker does, in the order of the design note
