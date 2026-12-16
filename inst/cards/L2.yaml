@@ -102,7 +102,10 @@ rows:
   - seen
 references:
 - text: Andreasson et al. 2015
+  help_id: data.results.lit.andreasson_2015
 - text: Hanley 2007
+  help_id: data.results.lit.hanley_2007
 - text: Hanley 2008
+  help_id: data.results.lit.hanley_2008
 - text: 'I-SPI help: Low-end outlier'
   help_id: glossary.low_end_outlier

@@ -102,7 +102,7 @@ FD_PATTERN_KEYS <- c(P1 = "plate_headroom_x", P2 = "plate_headroom_x", P3 = "pla
                      L5 = "lowest_over_blank_x", L6 = "lowest_standard", L7 = "blank_wells",
                      L8 = "robust_z", L10 = "signal_range_log10")
 
-PATTERN_RULE_VERSION <- "cards-1.1"
+PATTERN_RULE_VERSION <- "cards-1.2"
 
 # Rule version of the cards and detectors (recorded with every evaluation).
 pattern_rule_version <- function() PATTERN_RULE_VERSION

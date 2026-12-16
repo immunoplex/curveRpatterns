@@ -70,7 +70,10 @@ rows:
   - seen
 references:
 - text: Sanz et al. 2017
+  help_id: data.results.lit.sanz_2017
 - text: Breen et al. 2015
+  help_id: data.results.lit.breen_2015
 - text: Jacobson et al. 2006
+  help_id: data.results.lit.jacobson_2006
 - text: Findlay and Dillard 2007
   help_id: data.results.weak_standard.lit.findlay_dillard_2007

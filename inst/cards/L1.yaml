@@ -71,8 +71,11 @@ rows:
   - seen
 references:
 - text: Belanger et al. 1996
+  help_id: data.results.lit.belanger_1996
 - text: O'Connell et al. 1993
+  help_id: data.results.lit.oconnell_1993
 - text: Giltinan and Davidian 1994
+  help_id: data.results.lit.giltinan_1994
 - text: McAlister et al. 2021
   help_id: data.results.weak_standard.lit.mcalister_2021
 - text: Brown et al. 2012

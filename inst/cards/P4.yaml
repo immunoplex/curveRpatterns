@@ -154,6 +154,7 @@ references:
 - text: Howie et al. 2017
   help_id: data.results.weak_standard.lit.howie_2017
 - text: Pickering et al. 2010
+  help_id: data.results.lit.pickering_2010
 - text: McAlister 2023
   help_id: data.results.weak_standard.lit.mcalister_thesis_2023
 - text: Plikaytis et al. 1994

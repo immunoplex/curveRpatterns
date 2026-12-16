@@ -110,6 +110,7 @@ references:
 - text: McAlister 2023
   help_id: data.results.weak_standard.lit.mcalister_thesis_2023
 - text: Azadeh et al. 2018
+  help_id: data.results.lit.azadeh_2018
 - text: 'I-SPI help: Hook effect'
   help_id: glossary.hook_effect
 - text: 'I-SPI help: Automatic masking'

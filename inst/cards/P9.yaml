@@ -70,3 +70,4 @@ rows:
   - seen
 references:
 - text: Azadeh et al. 2018
+  help_id: data.results.lit.azadeh_2018

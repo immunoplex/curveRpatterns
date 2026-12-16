@@ -127,7 +127,7 @@ samp_above <- function(...) mk_pe(n_above = 12L, ...)
 
 # ---- API and structure --------------------------------------------------------------------------
 test_that("rule version, cards and thresholds", {
-  expect_identical(pattern_rule_version(), "cards-1.1")
+  expect_identical(pattern_rule_version(), "cards-1.2")
   cards <- pattern_cards()
   expect_identical(names(cards), c(paste0("P", 1:9), paste0("L", 1:10)))
   for (id in names(cards)) expect_true(is.function(get(cards[[id]]$detector$fn)), info = id)
@@ -467,7 +467,7 @@ test_that("pattern_evaluate returns the documented columns and a row for every p
   u <- df[is.na(df$curve_id), ]
   expect_identical(u$pattern, c(paste0("P", 1:9), paste0("L", 1:10)))
   expect_true(all(df$level %in% c("detected", "indicated", "not_detected", "not_assessed")))
-  expect_true(all(df$rule_version == "cards-1.1"))
+  expect_true(all(df$rule_version == "cards-1.2"))
   cards <- pattern_cards()
   expect_identical(u$assess, vapply(cards, function(c) c$detector$assess, character(1), USE.NAMES = FALSE))
   expect_identical(u$title, vapply(cards, function(c) c$title, character(1), USE.NAMES = FALSE))

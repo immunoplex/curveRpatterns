@@ -103,8 +103,14 @@ rows:
   - seen
 references:
 - text: Jacobson et al. 2006
+  help_id: data.results.lit.jacobson_2006
 - text: Sanz et al. 2017
+  help_id: data.results.lit.sanz_2017
 - text: Ubillos et al. 2018
+  help_id: data.results.lit.ubillos_2018
 - text: Vidal et al. 2018
+  help_id: data.results.lit.vidal_2018
 - text: Pickering et al. 2010
+  help_id: data.results.lit.pickering_2010
 - text: van Gageldonk et al. 2011
+  help_id: data.results.lit.vangageldonk_2011

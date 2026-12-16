@@ -75,3 +75,4 @@ rows:
   - seen
 references:
 - text: Vidal et al. 2018
+  help_id: data.results.lit.vidal_2018
