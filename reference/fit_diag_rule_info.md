@@ -22,9 +22,9 @@ four).
 ``` r
 str(fit_diag_rule_info())
 #> List of 5
-#>  $ rule_version   : chr "cards-1.1"
+#>  $ rule_version   : chr "cards-1.2"
 #>  $ report_version : chr "fit-diagnostics-report/3.0"
-#>  $ engine_version : chr "0.5.0"
+#>  $ engine_version : chr "0.6.0"
 #>  $ thresholds_hash: chr "e6c3670d9fc7a0c03d6689f4e7723c83715ae887b26192fc1d14b426d4411a40"
-#>  $ hash           : chr "99436f6af8169a75c769f6cbdd07be3128ec025b5f0d577f24d4635a98ebc44e"
+#>  $ hash           : chr "1911e0a07dc339360aa18ffa090e5c07ee2dcf94ff5ef02dab57a6ec7ce55494"
 ```

@@ -1,5 +1,25 @@
 # Changelog
 
+## curveRpatterns 0.6.0
+
+- **Every reference a card cites now links to a literature note.**
+  Twenty-one notes are added to the library
+  (`inst/topics/literature/data.results.lit.*`): Jacobson 2006, Sanz
+  2017, Breen 2015, Ubillos 2018, van Gageldonk 2011, Vidal 2018,
+  Pickering 2010, Azadeh 2018, Belanger et al. 1996, O’Connell et
+  al. 1993, Giltinan and Davidian 1994, Andreasson 2015, Hanley 2007 and
+  2008, Matson 2024, Maecker and Rosenberg-Hasson 2017, Entine 2015,
+  Hong 2016, Smits 2025, Fang 2017 and Rosenberg-Hasson 2014. Each note
+  gives the citation, what was read, the findings, what the paper
+  supports here, what it does not support, and, where the paper has one,
+  points to read with care. The references of 14 cards carry the new
+  `help_id`s, and the pattern topics were regenerated from the cards.
+- **Rule version `cards-1.2`** (was `cards-1.1`): the card references
+  changed, and a published library never changes under its version.
+  Evaluations stored under `cards-1.1` read as out of date until their
+  experiment is evaluated again. The detectors and thresholds are
+  unchanged.
+
 ## curveRpatterns 0.5.0
 
 - **The settings that make a stored evaluation out of date are curated,
