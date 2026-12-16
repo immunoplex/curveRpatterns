@@ -121,8 +121,11 @@ references:
 - text: Plikaytis et al. 1994
   help_id: data.results.weak_standard.lit.plikaytis_1994
 - text: Pickering et al. 2010
+  help_id: data.results.lit.pickering_2010
 - text: van Gageldonk et al. 2011
+  help_id: data.results.lit.vangageldonk_2011
 - text: Rosenberg-Hasson et al. 2014
+  help_id: data.results.lit.rosenberghasson_2014
 - text: van Gageldonk et al. 2008
   help_id: data.results.weak_standard.lit.vangageldonk_2008
 - text: Tu and Bennett 2017

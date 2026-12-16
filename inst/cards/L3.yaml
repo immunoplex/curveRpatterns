@@ -83,7 +83,10 @@ rows:
   - response
 references:
 - text: Matson et al. 2024
+  help_id: data.results.lit.matson_2024
 - text: Hanley 2008
+  help_id: data.results.lit.hanley_2008
 - text: Maecker and Rosenberg-Hasson 2017
+  help_id: data.results.lit.maecker_2017
 - text: 'I-SPI help: Low-end outlier'
   help_id: glossary.low_end_outlier

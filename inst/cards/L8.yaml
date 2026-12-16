@@ -95,6 +95,10 @@ rows:
   - seen
 references:
 - text: Entine et al. 2015
+  help_id: data.results.lit.entine_2015
 - text: Hong et al. 2016
+  help_id: data.results.lit.hong_2016
 - text: Smits et al. 2025
+  help_id: data.results.lit.smits_2025
 - text: Fang et al. 2017
+  help_id: data.results.lit.fang_2017

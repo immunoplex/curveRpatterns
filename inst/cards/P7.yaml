@@ -58,5 +58,6 @@ references:
 - text: Egner et al. 2016
   help_id: data.results.weak_standard.lit.egner_2016
 - text: Vidal et al. 2018
+  help_id: data.results.lit.vidal_2018
 status_note: |-
   No automatic detection exists. The guide says the flag for samples in the hook zone is under evaluation and not available (Appendix A); the engine reports 'not assessed'.

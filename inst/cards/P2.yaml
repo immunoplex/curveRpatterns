@@ -98,5 +98,6 @@ rows:
   - seen
 references:
 - text: Pickering et al. 2010
+  help_id: data.results.lit.pickering_2010
 - text: Findlay and Dillard 2007
   help_id: data.results.weak_standard.lit.findlay_dillard_2007
